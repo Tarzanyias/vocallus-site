@@ -994,55 +994,58 @@ def page_index(ctx: Ctx):
     return title, description, hero + strip, ""
 
 
+def shot_visual(ctx, file, alt, w, h):
+    return (f'<figure class="rounded-3xl bg-[#FFF6F0] border border-[#F8E4D8] p-4 sm:p-7"><img src="{ctx.img(file)}" alt="{alt}" '
+            f'width="{w}" height="{h}" loading="lazy" class="w-full h-auto rounded-2xl border border-neutral-200 bg-white" />'
+            f'<figcaption class="mt-3 text-center text-[13px] text-[#55565B]">Shown with sample data</figcaption></figure>')
+
+
 def page_products(ctx: Ctx):
     title = "Products"
     description = (
-        f"{AGENT_NAME} answers every call, takes detailed messages, and writes "
-        f"clean summaries — right inside your {SITE_NAME} inbox."
+        f"{AGENT_NAME} answers your calls, books appointments, takes messages, and "
+        f"sends you a summary of each call."
     )
     body = (
         page_hero(
-            f"Meet {AGENT_NAME}, the AI receptionist that never misses a call",
-            f"{AGENT_NAME} is a 24/7 AI virtual receptionist built directly into your business phone system. She answers, qualifies, books, and follows up — so your team can stay focused on the work in front of them.",
+            f"Meet {AGENT_NAME}, the AI receptionist for your business phone",
+            f"{AGENT_NAME} answers calls day and night, answers questions about your business, books appointments and takes messages. You see everything she did in one place.",
         )
         + section_split(
             "answering", "Call answering",
-            "Every call answered on the first ring",
-            f"{AGENT_NAME} picks up instantly — no hold music, no phone tree, no voicemail. Callers reach a friendly voice that already knows your business.",
+            "She picks up when you can't",
+            f"{AGENT_NAME} answers around the second ring, like a person at the front desk. She already knows your services, hours and location.",
             [
-                ("Under 1 second pickup", "no ringing, no waiting, no hang-ups."),
-                ("24 hours a day", "including nights, weekends, and holidays."),
-                ("Natural conversation", "callers can interrupt, ask questions, and change their mind."),
-                ("Instant handoff", "warm transfers to your team when it matters."),
+                ("24 hours a day.", "Nights, weekends and holidays included."),
+                ("Natural conversation.", "Callers can interrupt, ask questions and change their mind."),
+                ("Your calls, your choice.", "Send her every call, or only the ones you miss."),
+                ("After hours, you decide.", "She can take a message, book the next open time, or ring your phone."),
             ],
-            visual=stat_visual("24/7", "Always on, always answering"),
+            visual=shot_visual(ctx, "product-number.webp", "The Number page, where you choose which calls Solana gets", 1200, 1000),
         )
         + section_split(
-            "messages", "Message capture",
-            "Detailed messages, delivered to your inbox",
-            f"When a caller needs a human, {AGENT_NAME} captures everything your team needs to follow up — without the caller repeating themselves.",
+            "booking", "Calendar",
+            "Appointments go straight on your calendar",
+            f"{AGENT_NAME} checks your open times while the caller is on the phone, then books one that fits.",
             [
-                ("Name and number", "verified and formatted correctly every time."),
-                ("Reason for calling", "summarized in a sentence or two."),
-                ("Urgency signals", "flags the calls that need attention first."),
-                ("Instant notification", "lands in your inbox before the caller hangs up."),
+                ("Only open times.", "She never offers a time you're closed or already booked."),
+                ("The right length.", "Set how long each service takes and she books that much time."),
+                ("Built in.", "Your Vocallus calendar updates as soon as she books."),
             ],
-            visual=card_visual("Latest message", [
-                ("Caller", "Maya R."), ("Reason", "Reschedule Thursday"),
-                ("Urgency", "Normal"), ("Status", "In inbox"),
-            ]),
+            visual=shot_visual(ctx, "product-calendar.webp", "The Vocallus calendar with booked appointments", 1200, 1000),
             reverse=True, bg="bg-neutral-50",
         )
-        + section_dark(
-            "summaries", "Call summaries",
-            "Every conversation, summarized in seconds",
-            f"After each call, {AGENT_NAME} writes a clean summary you can scan in a glance. No more listening back through recordings to find the one detail you needed.",
+        + section_split(
+            "messages", "Messages and summaries",
+            "Know what every call was about",
+            f"After each call, {AGENT_NAME} writes a short summary and sends you an alert, so you don't have to listen back to anything.",
             [
-                ("One-line recap", "the gist of every call, at the top of the thread."),
-                ("Action items", "what needs to happen next, who owns it, and when."),
-                ("Full transcript", "searchable, timestamped, and always available."),
-                ("Sentiment tags", "spot frustrated callers before they escalate."),
+                ("Messages.", "The caller's name, number and reason for calling."),
+                ("Summaries.", "What they wanted and what she did about it."),
+                ("Full conversation.", "Read every word in your call history."),
+                ("Alerts.", "Turn on notifications to hear about calls right away."),
             ],
+            visual=shot_visual(ctx, "product-call.webp", "A finished call with its summary, booking and conversation", 1200, 1000),
         )
     )
     return title, description, body, ""
@@ -1051,76 +1054,103 @@ def page_products(ctx: Ctx):
 def page_solutions(ctx: Ctx):
     title = "Solutions"
     description = (
-        f"{AGENT_NAME} is built for clinics, home services, legal, salons, and "
-        f"property teams — answering, qualifying, and routing every call."
+        f"{AGENT_NAME} answers calls for clinics, home services, law firms, salons "
+        f"and property teams."
     )
     body = (
         page_hero(
-            "Built for the way your team already works",
-            f"Whatever your call volume looks like, {AGENT_NAME} picks up instantly, follows your script, and hands off cleanly. No new phone system, no new habits.",
+            "Built for businesses that can't always get to the phone",
+            f"Tell {AGENT_NAME} what you do and how you want calls handled. She answers, books and takes messages while you work.",
         )
         + section_small_grid(
             "healthcare", "Healthcare & dental",
             "Never miss a patient call again",
-            "After-hours triage, appointment requests, and prescription questions — handled without adding front-desk headcount.",
+            "Appointments, common questions and messages, handled while your front desk is with patients.",
             [
-                ("After-hours triage", "route urgent calls to the on-call line instantly."),
-                ("Appointment requests", "captured with patient name, DOB, and reason."),
-                ("Prescription refills", "logged and forwarded to the right staff member."),
-                ("Insurance questions", "answered with your custom FAQ script."),
+                ("Appointments", "booked into open times with the patient's name and number."),
+                ("Common questions", "hours, location and the insurance plans you list."),
+                ("Refill requests", "taken as a message for your staff."),
+                ("After hours", "take a message, book for later, or ring your phone."),
             ],
         )
         + section_split(
             "home-services", "Home services",
-            "Capture every job while your crews are on site",
-            f"Your techs can't answer the phone with their hands full. {AGENT_NAME} picks up, qualifies the job, and gets the details into your dispatch queue.",
+            "Catch every job while your crews are on site",
+            f"Your techs can't answer with their hands full. {AGENT_NAME} picks up, finds out what's wrong and books the visit.",
             [
-                ("Job qualification", "service type, address, and urgency captured up front."),
-                ("Instant dispatch", "high-priority calls trigger a text to the on-call tech."),
-                ("Quote scheduling", "callers can book an estimate slot right on the call."),
-                ("Follow-up texts", "confirms the appointment and directions automatically."),
+                ("Job details.", "What's wrong, the address and the best number to call."),
+                ("Estimates.", "Callers can book an estimate during the call."),
+                ("After hours.", "Send late calls to your phone, or have her take a message."),
+                ("Alerts.", "You get a summary when the call ends."),
             ],
-            visual=stat_visual("< 1s", "Time to first ring"),
+            visual=card_visual("Example call", [
+                ("Caller", "My AC stopped working"), ("Solana", "I can book 9:00 tomorrow"),
+                ("Booked", "Tomorrow 9:00 AM"), ("Service", "AC repair"),
+            ]),
             reverse=True,
         )
         + section_dark(
             "legal", "Legal & professional",
-            "Confidential intake, handled with care",
-            "New client calls are qualified with your intake questions, then routed to the right attorney — without a receptionist reading from a script.",
+            "New clients get a careful first call",
+            f"{AGENT_NAME} asks the questions you choose, books the consultation and sends you the details.",
             [
-                ("Practice-area screening", "only qualified matters reach your team."),
-                ("Conflict checks", "flags existing client names automatically."),
-                ("Consultation booking", "puts qualified leads straight on the calendar."),
-                ("Confidential transcripts", "encrypted and stored in your inbox only."),
+                ("Your questions.", "Write what she should ask each new caller."),
+                ("Consultations.", "Booked straight onto your calendar."),
+                ("No legal advice.", "You set what she can and can't say."),
+                ("Conversation history.", "Read the whole call before you call back."),
             ],
         )
         + section_small_grid(
             "salons", "Salons & spas",
-            "A full calendar, without lifting a finger",
-            f"{AGENT_NAME} books appointments, handles reschedules, and confirms every visit by text — so no-shows drop and your chairs stay full.",
+            "Fill your chairs without stopping to answer",
+            f"{AGENT_NAME} books appointments while you're with a client.",
             [
-                ("Instant booking", "callers grab an open slot during the call."),
-                ("Reschedule & cancel", "handled automatically with policy reminders."),
-                ("Text confirmations", "sent the day before to cut down on no-shows."),
-                ("Stylist preferences", "captured so regulars get their usual."),
+                ("Booking", "callers pick an open time during the call."),
+                ("Service lengths", "color gets a longer slot than a trim."),
+                ("Changes", "she takes a message so you can move the visit."),
+                ("Preferences", "she notes the stylist a caller asks for."),
             ],
         )
         + section_split(
             "property", "Property management",
-            "Every tenant request, logged and routed",
-            f"Maintenance calls at 2 a.m. don't have to wake anyone up. {AGENT_NAME} captures the details, tags the urgency, and routes it to the right person.",
+            "Every tenant request, written down",
+            f"{AGENT_NAME} takes maintenance calls at any hour and sends you what happened and who called.",
             [
-                ("Maintenance triage", "emergency vs. routine, decided automatically."),
-                ("Unit and tenant ID", "verified against your directory on the call."),
-                ("After-hours routing", "true emergencies reach the on-call line."),
-                ("Vendor dispatch", "routine requests queue up for the morning."),
+                ("Maintenance requests.", "The unit, the problem and a number to call back."),
+                ("Late calls.", "Ring your phone after hours, or take a message."),
+                ("Showings.", "Booked into the times you're open."),
+                ("Call history.", "Look back at any request."),
             ],
-            visual=card_visual("After hours", [
-                ("Caller", "Unit 4B"), ("Issue", "Water heater"),
-                ("Urgency", "Emergency"), ("Routed to", "On-call tech"),
+            visual=card_visual("New message", [
+                ("Caller", "Unit 4B"), ("Reason", "Water heater leaking"),
+                ("Call back", "(555) 010-0142"), ("Received", "9:14 PM"),
             ]),
             reverse=True, bg="bg-neutral-50",
         )
+    )
+    return title, description, body, ""
+
+
+def page_resources(ctx: Ctx):
+    title = "Resources"
+    description = "Guides to help you stop missing calls and pick the right receptionist."
+    G = [
+        ("stop-missing-calls", "How to stop missing calls", "Seven ways a small business can answer more calls."),
+        ("receptionist-cost-vs-ai", "What a receptionist costs", "In-house, answering service or AI, side by side."),
+        ("best-ai-receptionist-for-dental-offices", "AI receptionists for dental offices", "What to look for and what to ask."),
+        ("vocallus-vs-smith-ai", "Vocallus vs Smith.ai", "How the two compare, and who each one fits."),
+        ("vocallus-vs-ruby", "Vocallus vs Ruby", "AI answering compared with live receptionists."),
+        ("vocallus-vs-goodcall", "Vocallus vs Goodcall", "Two AI options, compared."),
+        ("faq", "Common questions", "Setup, phone numbers, minutes and pricing."),
+    ]
+    cells = "".join(
+        f'<a href="{ctx.u("Pages/" + f + ".html")}" class="group block rounded-3xl border border-neutral-200 bg-white p-8 hover:border-neutral-400 transition">'
+        f'<h2 class="text-[19px] font-bold tracking-tight text-[#111111] group-hover:underline underline-offset-4">{t}</h2>'
+        f'<p class="mt-3 text-[15.5px] leading-[1.6] text-[#55565B]">{d}</p></a>' for f, t, d in G)
+    body = (
+        page_hero("Guides for answering more calls", "Short reads for business owners.")
+        + f'<section id="articles" class="bg-white"><div class="max-w-[1400px] mx-auto px-6 lg:px-12 pb-20 lg:pb-28">'
+          f'<div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">{cells}</div></div></section>'
     )
     return title, description, body, ""
 
@@ -1154,34 +1184,6 @@ def page_pricing(ctx: Ctx):
                       "Dedicated onboarding"]},
     ])
     body = section_wrap("pricing", inner)
-    return title, description, body, ""
-
-
-def page_resources(ctx: Ctx):
-    title = "Resources"
-    description = (
-        "Guides, playbooks, and customer stories to help you stop missing "
-        "calls and start booking more of them."
-    )
-    body = (
-        page_hero(
-            "Guides, playbooks, and customer stories",
-            "Practical reads for owners and operators who want every call answered and every opportunity captured.",
-        )
-        + section_centered(
-            "articles", "Latest",
-            "Everything you need to get more out of every call",
-            "Short, actionable reads — no fluff, no 40-minute webinars.",
-            [
-                ("The missed-call math", "How much revenue a single unanswered ring actually costs a small business."),
-                ("Writing a great AI greeting", "A five-part script template that sounds human and books more appointments."),
-                ("After-hours playbook", "What to capture, what to escalate, and what to save for the morning."),
-                ("Northside Dental", "From 30% missed calls to a full calendar in six weeks."),
-                ("Ridgeline HVAC", "How one dispatcher now covers three service areas."),
-                ("Changelog", "Every improvement shipped to the agent, in plain English."),
-            ],
-        )
-    )
     return title, description, body, ""
 
 
@@ -8385,11 +8387,11 @@ _DP_VOICE_JS = """
     if (saveBtn) {
       // tier: 'free' | 'pro' (Max voices can be added later with tier 'max')
       const V = [
-        { id: 'default', label: 'Solana', sub: 'Female voice', tier: 'free', imgs: ['logo.png'], audio: 'solana' },
-        { id: 'male', label: 'Solan', sub: 'Male voice', tier: 'pro', imgs: ['pmale.png'], audio: 'pmale' },
-        { id: 'mfmale', label: 'Sofia', sub: 'Warm female voice', tier: 'max', imgs: ['pfmale.png'], audio: 'sofia' },
-        { id: 'mmale', label: 'Marcus', sub: 'Smooth male voice', tier: 'max', imgs: ['pmale.png'], audio: 'marcus' },
-        { id: 'rmale', label: 'James', sub: 'Firm male voice', tier: 'max', imgs: ['pmale.png'], audio: 'james' }
+        { id: 'default', label: 'Solana', sub: 'Female voice', tier: 'free', imgs: ['voices/solana.webp', 'logo.png'], audio: 'solana' },
+        { id: 'male', label: 'Solan', sub: 'Male voice', tier: 'pro', imgs: ['voices/solan.webp', 'logo.png'], audio: 'pmale' },
+        { id: 'mfmale', label: 'Sofia', sub: 'Warm female voice', tier: 'max', imgs: ['voices/sofia.webp', 'logo.png'], audio: 'sofia' },
+        { id: 'mmale', label: 'Marcus', sub: 'Smooth male voice', tier: 'max', imgs: ['voices/marcus.webp', 'logo.png'], audio: 'marcus' },
+        { id: 'rmale', label: 'James', sub: 'Firm male voice', tier: 'max', imgs: ['voices/james.webp', 'logo.png'], audio: 'james' }
       ];
       const RANK = { free: 0, pro: 1, max: 2 };
       const planRank = (p) => p === 'max' ? 2 : p === 'pro' ? 1 : 0;
@@ -8436,7 +8438,7 @@ _DP_VOICE_JS = """
             if (st.savedVoice !== st.voice) lines.push('Your plan uses the default voice.');
             const P = {
               'eleven-key': 'ElevenLabs rejected the server key (ELEVENLABS_API_KEY). Calls fall back to the default voice.',
-              'eleven-voice': "ElevenLabs can't find this voice in your account. Add it to My Voices in ElevenLabs or fix the voice ID in Railway.",
+              'eleven-voice': "ElevenLabs can't find this voice in your account. Add it to My Voices in ElevenLabs or fix the voice ID on the server.",
               'eleven-unreachable': "Couldn't reach ElevenLabs right now."
             };
             if (st.problem && P[st.problem]) { bad = true; lines.push(P[st.problem]); }
@@ -8455,7 +8457,7 @@ _DP_VOICE_JS = """
             '<span class="ml-1.5 inline-flex items-center rounded-full bg-black text-white px-1.5 py-[1px] text-[10px] font-bold uppercase tracking-wide">' + v.tier + '</span>';
           return '<div role="button" tabindex="0" data-v="' + v.id + '" class="vv-row flex items-center gap-3 rounded-xl border-2 bg-white px-3 py-2.5 cursor-pointer transition ' +
               (on ? 'border-black ring-2 ring-black/10' : 'border-gray-200 hover:border-gray-300') + '">' +
-            '<img data-i="0" alt="" class="w-9 h-9 rounded-full object-cover bg-gray-100 flex-shrink-0">' +
+            '<img data-i="0" alt="" class="w-10 h-10 rounded-full object-cover flex-shrink-0">' +
             '<div class="flex-1 min-w-0"><div class="flex items-center text-[13.5px] font-semibold text-gray-900">' + v.label + tag + '</div>' +
               '<div class="text-[12px] text-gray-500">' + v.sub + '</div></div>' +
             '<button type="button" data-play="' + v.id + '" aria-label="Play ' + v.label + '" ' +
@@ -8601,6 +8603,26 @@ _DP_PRICING_BACK_JS = """
 _DP_SETUP_MASK = """
   <style>html.vo-mask body > *:not(#vo-veil) { visibility: hidden !important; } html.vo-mask, html.vo-mask body { background: #fff !important; }</style>
   <script>/* VO_MASK_MARKER */ try { if (!localStorage.getItem('vc_setup_ok')) { document.documentElement.classList.add('vo-mask'); setTimeout(function () { if (!document.documentElement.classList.contains('vo-open')) document.documentElement.classList.remove('vo-mask'); }, 7000); } } catch (e) {}</script>
+"""
+
+# Spinning logo while a page gets ready. Drawn with CSS on <html>, so it shows before anything else has loaded.
+_LOADER_CSS = """
+  <style>
+    /* VC_LOADER */
+    html.vo-mask::before, html:has(body.is-leaving)::before, html.vo-mask::after, html:has(body.is-leaving)::after {
+      content: ''; position: fixed; left: 50%; top: 50%; z-index: 2147483000; pointer-events: none; opacity: 0; }
+    html.vo-mask::before, html:has(body.is-leaving)::before { width: 64px; height: 64px; margin: -32px 0 0 -32px;
+      background: url(data:image/webp;base64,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) center / contain no-repeat;
+      animation: vcLoadIn .25s ease .25s forwards, vcLogo 1.8s cubic-bezier(.65,0,.35,1) infinite; }
+    html.vo-mask::after, html:has(body.is-leaving)::after { width: 116px; height: 116px; margin: -58px 0 0 -58px; border-radius: 50%;
+      background: conic-gradient(from 0deg, transparent 0 25%, #f7b7c8 55%, #e8742c 100%);
+      -webkit-mask: radial-gradient(farthest-side, transparent calc(100% - 4px), #000 calc(100% - 3px)); mask: radial-gradient(farthest-side, transparent calc(100% - 4px), #000 calc(100% - 3px));
+      animation: vcLoadIn .25s ease .25s forwards, vcRing 1.1s linear infinite; }
+    @keyframes vcLoadIn { to { opacity: 1; } }
+    @keyframes vcLogo { 0% { transform: rotate(0) scale(1); } 50% { transform: rotate(180deg) scale(.78); } 100% { transform: rotate(360deg) scale(1); } }
+    @keyframes vcRing { to { transform: rotate(360deg); } }
+    @media (prefers-reduced-motion: reduce) { html.vo-mask::before, html:has(body.is-leaving)::before, html.vo-mask::after, html:has(body.is-leaving)::after { animation: vcLoadIn .25s ease .25s forwards; } }
+  </style>
 """
 
 _DP_ONBOARD_JS = """
@@ -10561,7 +10583,7 @@ def _industry_page(ind):
             "No more voicemail. No more missed customers.")
         body += section_split(
             "how", "How it works", "Every caller gets answered and booked",
-            "Forward your existing number to Solana, or get a new local number. She picks up on the first ring, day or night.",
+            "Forward your existing number to Solana, or get a new local number. She picks up around the second ring, day or night.",
             [("Books appointments.", svc[0] + ", " + ", ".join(s.lower() for s in svc[1:]) + " go straight into open times."),
              ("Knows your business.", extra + "."),
              ("Keeps you in the loop.", "You get a summary and transcript of every call."),
@@ -10620,7 +10642,7 @@ def render_page(path, builder):
             html = html.replace("</title>", '</title>\n  <meta name="description" content="' + esc(desc) + '">', 1)
     t = title or "Vocallus"
     d = desc or "Vocallus \u2013 the AI receptionist that answers every call."
-    og_img = SEO_SITE + "/Images/" + ("og-image.png" if (ROOT / "Images" / "og-image.png").exists() else "logo.png")
+    og_img = SEO_SITE + "/Images/" + ("og-image.png?v=2" if (ROOT / "Images" / "og-image.png").exists() else "logo.png")
     head = ['<!-- VS_SEO_MARKER -->']
     if name in _NOINDEX:
         head.append('<meta name="robots" content="noindex, nofollow">')
@@ -10823,7 +10845,7 @@ ARTICLES = [
             "$250/month for 50 receptionist minutes (Ruby) and about $292.50/month for 30 calls (Smith.ai's human plans). "
             "A busy month can cost several hundred to a few thousand dollars."),
       ("h2", "Option 3: an AI receptionist"),
-      ("p", "AI receptionists answer every call instantly, day and night, and can book appointments and take messages. "
+      ("p", "AI receptionists answer day and night, and can book appointments and take messages. "
             "Prices range from about $15 to a few hundred dollars a month. Vocallus starts at $14.99/month."),
       ("h2", "Side by side"),
       ("table", ["", "In-house receptionist", "Live answering service", "AI receptionist"],
@@ -10862,7 +10884,7 @@ ARTICLES = [
       ("h2", "6. Let callers book without you"),
       ("p", "Many calls are just people trying to book. Online booking, or a receptionist who can book for you, removes those calls from your plate."),
       ("h2", "7. Use an AI receptionist for overflow and after hours"),
-      ("p", "An AI receptionist like Vocallus answers every call on the first ring, 24/7. It can book appointments into your calendar, "
+      ("p", "An AI receptionist like Vocallus answers within a couple of rings, 24/7. It can book appointments into your calendar, "
             "answer common questions and take messages, then send you a summary. You can use it for every call, "
             "or only after hours and when you are busy."),
       ("h2", "Putting it together"),
@@ -10915,7 +10937,7 @@ ARTICLES = [
      "Everything you need to know about Vocallus and Solana, your AI receptionist.",
      [],
      [("What is Vocallus?", "Vocallus gives your business Solana, an AI receptionist that answers your phone 24/7, books appointments into your calendar, answers common questions and takes messages."),
-      ("How does Solana answer my calls?", "You either forward your existing business number to your Solana number, or use a new local number from Vocallus. Solana picks up on the first ring."),
+      ("How does Solana answer my calls?", "You either forward your existing business number to your Solana number, or use a new local number from Vocallus. Solana picks up around the second ring."),
       ("Can I keep my current phone number?", "Yes. Turn on call forwarding with your phone company and send calls to your Solana number. Callers keep dialing the number they know."),
       ("Does it sound like a robot?", "Solana speaks in a natural voice and keeps replies short, like a real receptionist. You can hear her yourself with a free test call on the website."),
       ("How much does it cost?", "Pro is $14.99/month and you connect your own Google AI key (Google bills you a few cents a minute for the AI). Max is $99.99/month with the AI included and more voices."),
@@ -11068,6 +11090,21 @@ def render_page(path, builder):
 
 _HOME_MAIN = r"""<main class="flex-1"><!-- VH_HOME_MARKER -->
   <style>
+    .vh-hero { position: relative; overflow: hidden; }
+    .vh-vid { pointer-events: none; background: #fff; }
+    @media (min-width: 1024px) { .vh-vid { position: absolute; top: 0; right: 0; height: 100%; width: auto; aspect-ratio: 16/9; max-width: none; } }
+    @media (max-width: 1023px) { .vh-hero { flex-direction: column; padding-bottom: 0; } .vh-vid { order: 2; width: 100%; max-width: 420px; aspect-ratio: 4/5; object-fit: cover; margin-top: 12px; } }
+    .vh-orb { position: relative; width: 52px; height: 52px; flex-shrink: 0; display: grid; place-items: center; }
+    .vh-orb img { position: absolute; inset: 0; border-radius: 50%; }
+    .vh-orb svg { position: relative; width: 24px; height: 24px; filter: drop-shadow(0 1px 4px rgba(90,30,0,.65)); }
+    .vh-ic-stop, .vh-play.on .vh-ic-play { display: none; }
+    .vh-play.on .vh-ic-stop { display: block; }
+    .vh-play.on .vh-orb img { animation: vhOrb 6s linear infinite; }
+    @keyframes vhOrb { to { transform: rotate(360deg); } }
+    .vh-play[hidden], .vh-pause[hidden] { display: none; }
+    .vh-play:focus-visible, .vh-pause:focus-visible { outline: 3px solid #C2500C; outline-offset: 3px; }
+    .vh-pause { position: absolute; right: 16px; bottom: 16px; z-index: 11; width: 40px; height: 40px; border-radius: 50%; display: grid; place-items: center; background: #fff; border: 1px solid #d4d4d4; color: #55565B; }
+    .vh-pause svg { width: 18px; height: 18px; } .vh-pause .g { display: none; } .vh-pause.off .p { display: none; } .vh-pause.off .g { display: block; }
     .vh-in { opacity: 0; animation: vhIn .45s cubic-bezier(.16,1,.3,1) forwards; }
     @keyframes vhIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
     .vh-bar { width: 3px; border-radius: 2px; background: #fff; height: 22px; transform: scaleY(.25); animation: vhBar 1.1s ease-in-out infinite alternate; }
@@ -11075,50 +11112,36 @@ _HOME_MAIN = r"""<main class="flex-1"><!-- VH_HOME_MARKER -->
     .vh-box:focus-within { border-color: #111111; box-shadow: 0 0 0 4px rgba(17,17,17,.08); }
     @media (prefers-reduced-motion: reduce) { .vh-in { animation: none; opacity: 1; } .vh-bar { animation: none; transform: scaleY(.6); } }
   </style>
-  <section class="hero-fit bg-white">
-    <div class="max-w-[1400px] mx-auto px-6 lg:px-12 py-10 lg:py-16 w-full">
-      <div class="grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-16 items-center">
-        <div class="lg:col-span-7">
-          <h1 class="text-4xl sm:text-5xl lg:text-[60px] xl:text-[68px] font-bold leading-[1.04] tracking-[-0.04em] text-[#111111]" style="text-wrap:balance">Answer calls 24/7 with Solana</h1>
-          <p class="mt-6 text-[17px] sm:text-[19px] leading-[1.55] text-[#55565B] max-w-[540px]">She picks up when you can't, answers questions about your business, books appointments and takes messages. Paste your website and she sets herself up.</p>
-          <form class="vh-site mt-9 max-w-[560px]" novalidate>
-            <div class="vh-box flex flex-col sm:flex-row gap-2 rounded-2xl border border-neutral-300 bg-white p-2 transition">
-              <label for="vh-url" class="sr-only">Your business website</label>
-              <input id="vh-url" name="site" type="text" inputmode="url" autocomplete="url" autocapitalize="off" spellcheck="false" placeholder="yourbusiness.com" class="flex-1 min-w-0 bg-transparent px-4 py-3 text-[17px] text-[#111111] placeholder-neutral-500 focus:outline-none">
-              <button type="submit" class="btn-primary inline-flex items-center justify-center px-6 py-3.5 rounded-xl font-bold text-[16px] tracking-[-0.01em]">Create my receptionist</button>
-            </div>
-            <p class="vh-msg mt-3 text-[14px] text-[#55565B]" role="status">Free to try. No card needed. <a href="Pages/signup.html" class="font-semibold text-[#111111] underline underline-offset-2">I don't have a website</a></p>
-          </form>
-        </div>
-        <div class="lg:col-span-5">
-          <div class="rounded-[28px] bg-[#111111] p-4 sm:p-5" aria-label="Example of a call Solana answered">
-            <div class="flex items-center justify-between px-2 pt-1 pb-4 text-white">
-              <div><div class="text-[15px] font-semibold">Solana is on a call</div><div class="text-[13px] text-white/60 mt-0.5">Example call, 7:42 PM</div></div>
-              <div class="flex items-center gap-[3px]" aria-hidden="true"><i class="vh-bar"></i><i class="vh-bar" style="animation-delay:-.7s"></i><i class="vh-bar" style="animation-delay:-.3s"></i><i class="vh-bar" style="animation-delay:-.9s"></i><i class="vh-bar" style="animation-delay:-.5s"></i></div>
-            </div>
-            <div class="rounded-[20px] bg-white p-5 sm:p-6 space-y-3 text-[15px] leading-[1.45]">
-              <div class="vh-in max-w-[86%] rounded-2xl rounded-tl-md bg-neutral-100 px-4 py-2.5 text-[#111111]" style="animation-delay:.2s">Hi, thanks for calling Bright Smile Dental. How can I help?</div>
-              <div class="vh-in ml-auto max-w-[86%] rounded-2xl rounded-tr-md bg-[#111111] px-4 py-2.5 text-white" style="animation-delay:1.1s">Can I get a cleaning on Thursday?</div>
-              <div class="vh-in max-w-[86%] rounded-2xl rounded-tl-md bg-neutral-100 px-4 py-2.5 text-[#111111]" style="animation-delay:2s">Sure. I have 10:30 AM or 2 PM on Thursday. Which is better?</div>
-              <div class="vh-in ml-auto max-w-[86%] rounded-2xl rounded-tr-md bg-[#111111] px-4 py-2.5 text-white" style="animation-delay:2.9s">2 works. It's Maria Lopez.</div>
-              <div class="vh-in flex items-center gap-3 rounded-2xl border border-neutral-200 px-4 py-3" style="animation-delay:3.9s">
-                <svg class="w-5 h-5 text-green-700 flex-shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6L9 17l-5-5"/></svg>
-                <div><div class="font-semibold text-[#111111]">Booked: Cleaning, Thu 2:00 PM</div><div class="text-[13.5px] text-[#55565B]">Maria Lopez, added to your calendar</div></div>
-              </div>
-            </div>
+  <section class="hero-fit vh-hero bg-white">
+    <video id="vh-vid" class="vh-vid" muted loop playsinline preload="none" aria-hidden="true" tabindex="-1"></video>
+    <div class="vh-copy relative z-10 max-w-[1400px] mx-auto px-6 lg:px-12 pt-10 lg:py-16 w-full">
+      <div class="lg:max-w-[440px] xl:max-w-[600px]">
+        <h1 class="text-4xl sm:text-5xl lg:text-[52px] xl:text-[68px] font-bold leading-[1.04] tracking-[-0.04em] text-[#111111]" style="text-wrap:balance">Answer calls 24/7 with Solana</h1>
+        <p class="mt-6 text-[17px] sm:text-[19px] leading-[1.55] text-[#55565B] max-w-[540px]">She picks up when you can't, answers questions about your business, books appointments and takes messages. Paste your website and she sets herself up.</p>
+        <form class="vh-site mt-9 max-w-[560px]" novalidate>
+          <div class="vh-box flex flex-col sm:flex-row lg:flex-col xl:flex-row gap-2 rounded-2xl border border-neutral-300 bg-white p-2 transition">
+            <label for="vh-url" class="sr-only">Your business website</label>
+            <input id="vh-url" name="site" type="text" inputmode="url" autocomplete="url" autocapitalize="off" spellcheck="false" placeholder="yourbusiness.com" class="flex-1 min-w-0 bg-transparent px-4 py-3 text-[17px] text-[#111111] placeholder-neutral-500 focus:outline-none">
+            <button type="submit" class="btn-primary inline-flex items-center justify-center px-6 py-3.5 rounded-xl font-bold text-[16px] tracking-[-0.01em]">Create my receptionist</button>
           </div>
-        </div>
+          <p class="vh-msg mt-3 text-[14px] text-[#55565B]" role="status">Free to try. No card needed. <a href="Pages/signup.html" class="font-semibold text-[#111111] underline underline-offset-2">I don't have a website</a></p>
+        </form>
+        <button id="vh-play" type="button" hidden class="vh-play mt-8 inline-flex items-center gap-3.5 rounded-full border border-neutral-300 bg-white py-2 pl-2 pr-6 text-left hover:border-[#C2500C] transition">
+          <span class="vh-orb"><img src="Images/voices/solana.webp" alt="" width="52" height="52"><svg class="vh-ic-play" viewBox="0 0 24 24" fill="#fff" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg><svg class="vh-ic-stop" viewBox="0 0 24 24" fill="#fff" aria-hidden="true"><rect x="6.5" y="6.5" width="11" height="11" rx="1.5"/></svg></span>
+          <span><span id="vh-play-t" class="block text-[16px] font-bold text-[#111111]">Hear a sample call</span><span class="block text-[13.5px] text-[#55565B]">Solana books a cleaning</span></span>
+        </button>
       </div>
     </div>
+    <button id="vh-pause" type="button" hidden aria-label="Pause animation" class="vh-pause"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path class="p" d="M7 5h4v14H7zM13 5h4v14h-4z"/><path class="g" d="M8 5v14l11-7z"/></svg></button>
   </section>
 
   <section class="bg-neutral-50">
     <div class="max-w-[1400px] mx-auto px-6 lg:px-12 py-20 lg:py-24">
       <h2 class="text-3xl sm:text-[42px] font-bold tracking-[-0.03em] leading-[1.1] text-[#111111] max-w-[640px]" style="text-wrap:balance">Ready for calls in three steps</h2>
       <ol class="mt-12 grid grid-cols-1 md:grid-cols-3 gap-10 md:gap-8">
-        <li class="border-t-2 border-[#111111] pt-6"><span class="text-[15px] font-bold text-[#111111]">1</span><h3 class="mt-3 text-[21px] font-bold tracking-tight text-[#111111]">Paste your website</h3><p class="mt-2 text-[16px] leading-[1.6] text-[#55565B]">Solana reads your pages and learns your services, hours and common questions. You check it before it's saved.</p></li>
-        <li class="border-t-2 border-[#111111] pt-6"><span class="text-[15px] font-bold text-[#111111]">2</span><h3 class="mt-3 text-[21px] font-bold tracking-tight text-[#111111]">Talk to her for free</h3><p class="mt-2 text-[16px] leading-[1.6] text-[#55565B]">Try a call in your browser and hear how she answers for your business. Change anything you don't like.</p></li>
-        <li class="border-t-2 border-[#111111] pt-6"><span class="text-[15px] font-bold text-[#111111]">3</span><h3 class="mt-3 text-[21px] font-bold tracking-tight text-[#111111]">Get your number</h3><p class="mt-2 text-[16px] leading-[1.6] text-[#55565B]">Pick a local number and use it on its own, or forward your current line to it when you're busy or closed.</p></li>
+        <li class="border-t-2 border-[#E8742C] pt-6"><span class="text-[15px] font-bold text-[#C2500C]">1</span><h3 class="mt-3 text-[21px] font-bold tracking-tight text-[#111111]">Paste your website</h3><p class="mt-2 text-[16px] leading-[1.6] text-[#55565B]">Solana reads your pages and learns your services, hours and common questions. You check it before it's saved.</p></li>
+        <li class="border-t-2 border-[#E8742C] pt-6"><span class="text-[15px] font-bold text-[#C2500C]">2</span><h3 class="mt-3 text-[21px] font-bold tracking-tight text-[#111111]">Talk to her for free</h3><p class="mt-2 text-[16px] leading-[1.6] text-[#55565B]">Try a call in your browser and hear how she answers for your business. Change anything you don't like.</p></li>
+        <li class="border-t-2 border-[#E8742C] pt-6"><span class="text-[15px] font-bold text-[#C2500C]">3</span><h3 class="mt-3 text-[21px] font-bold tracking-tight text-[#111111]">Get your number</h3><p class="mt-2 text-[16px] leading-[1.6] text-[#55565B]">Pick a local number and use it on its own, or forward your current line to it when you're busy or closed.</p></li>
       </ol>
     </div>
   </section>
@@ -11149,6 +11172,36 @@ _HOME_MAIN = r"""<main class="flex-1"><!-- VH_HOME_MARKER -->
     </div>
   </section>
   <script>
+    (function () {
+      var v = document.getElementById('vh-vid'), play = document.getElementById('vh-play'), label = document.getElementById('vh-play-t'), pz = document.getElementById('vh-pause');
+      if (!v) return;
+      var small = matchMedia('(max-width: 1023px)'), still = matchMedia('(prefers-reduced-motion: reduce)').matches, audio = null;
+      function pick() {
+        var n = small.matches ? 'solana-call-phone' : 'solana-call';
+        if (v.dataset.n === n) return;
+        v.dataset.n = n; v.poster = 'Images/' + n + '.webp'; v.src = 'Videos/' + n + '.mp4';
+        if (!still) go();
+      }
+      function go() { v.muted = true; var p = v.play(); if (p && p.catch) p.catch(function () {}); }
+      function icon() { pz.hidden = false; pz.classList.toggle('off', v.paused); pz.setAttribute('aria-label', v.paused ? 'Play animation' : 'Pause animation'); }
+      v.addEventListener('play', icon); v.addEventListener('pause', icon);
+      pick(); if (small.addEventListener) small.addEventListener('change', pick);
+      if (still) icon();
+      pz.addEventListener('click', function () { if (audio) stop(); if (v.paused) go(); else v.pause(); });
+      function stop() { if (audio) { audio.pause(); audio = null; } play.classList.remove('on'); label.textContent = 'Hear a sample call'; }
+      // The button only shows once the recording is uploaded.
+      fetch('Audio/sample-call.wav', { method: 'HEAD' }).then(function (r) { if (r.ok && /audio/.test(r.headers.get('content-type') || '')) play.hidden = false; }).catch(function () {});
+      play.addEventListener('click', function () {
+        if (audio) return stop();
+        audio = new Audio('Audio/sample-call.wav');
+        audio.addEventListener('ended', stop); audio.addEventListener('error', stop);
+        // The words on the phone follow the recording.
+        audio.addEventListener('playing', function () { try { v.currentTime = audio ? audio.currentTime : 0; } catch (e) {} go(); }, { once: true });
+        play.classList.add('on'); label.textContent = 'Stop the sample call';
+        audio.play().catch(stop);
+        if (small.matches) v.scrollIntoView({ behavior: still ? 'auto' : 'smooth', block: 'center' });
+      });
+    })();
     document.querySelectorAll('.vh-site').forEach(function (f) {
       f.addEventListener('submit', function (e) {
         e.preventDefault();
@@ -11172,6 +11225,31 @@ def render_page(path, builder):
             html = html[:a] + _HOME_MAIN + html[b + len("</main>"):]
     return _re_auth.sub(r"Answer every call, 24/7, with Solana.{1,9}the AI\s+receptionist\s+built\s+directly\s+into\s+your\s+business\s+phone\s+system[.]",
                         "Solana answers your calls 24/7, books appointments and takes messages.", html)
+
+
+# ======================= Speed: ready-made styles, no blocking scripts, loading logo (VC_FAST) =======================
+# Assets/site.css holds the styles for every class the pages use. If you add new classes, it has to be made again
+# (npx tailwindcss@3 -i in.css -o Assets/site.css --minify --content "index.html,Pages/*.html").
+
+import hashlib as _hashlib
+_CSS_FILE = ROOT / "Assets" / "site.css"
+_CSS_VER = _hashlib.md5(_CSS_FILE.read_bytes()).hexdigest()[:8] if _CSS_FILE.exists() else ""
+_FB_URL = "https://www.gstatic.com/firebasejs/10.12.2/firebase-"
+_prev_rp_fast = render_page
+
+
+def render_page(path, builder):
+    html = _prev_rp_fast(path, builder)
+    up = "" if path == "index.html" else "../"
+    if _CSS_VER:
+        html = html.replace('  <script src="https://cdn.tailwindcss.com"></script>\n', "")
+        html = html.replace("</head>", '  <link rel="stylesheet" href="' + up + "Assets/site.css?v=" + _CSS_VER + '">\n</head>', 1)
+    html = html.replace('lucide.min.js"></script>',
+                        'lucide.min.js" defer></script>\n  <script>document.addEventListener("DOMContentLoaded", function () { if (window.lucide) lucide.createIcons(); });</script>', 1)
+    pre = ""
+    if path.split("/")[-1] in ("dashboard.html", "solana.html", "calendar.html", "history.html", "login.html", "signup.html", "checkout.html"):
+        pre = "".join('  <link rel="modulepreload" crossorigin href="' + _FB_URL + m + '.js">\n' for m in ("app", "auth", "firestore"))
+    return html.replace("  <link rel=\"preconnect\" href=\"https://fonts.googleapis.com\">", _LOADER_CSS + pre + "  <link rel=\"preconnect\" href=\"https://fonts.googleapis.com\">", 1)
 
 
 if __name__ == "__main__":
