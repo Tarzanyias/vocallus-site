@@ -181,7 +181,7 @@
         opts.headers['Content-Type'] = 'application/json';
         opts.body = JSON.stringify(opts.body);
       }
-      return fetch('https://vocallus-bridge-production.up.railway.app' + path, opts);
+      return fetch('https://site--vocallus-bridge--y2bwrgfqb8qs.code.run' + path, opts);
     };
   </script>
 
@@ -541,7 +541,7 @@
         if (!user) return;
         var token = await user.getIdToken();
         var stripe = Stripe('pk_live_51UMzQBBlomEBThpkMWidPnPgr0j25tV3TpUb15xe3IqzicOUhqiNiGycJqaO3VBzBYSVna4QBmRI5GlS7e8Qx8nZ00yQhomtn9');
-        var r = await fetch('https://vocallus-bridge-production.up.railway.app/api/billing/subscribe', {
+        var r = await fetch('https://site--vocallus-bridge--y2bwrgfqb8qs.code.run/api/billing/subscribe', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + token },
           body: JSON.stringify({ plan: plan })
@@ -656,7 +656,7 @@
   </style>
   <script type="module">
     /* VX_CHECKOUT_MARKER */
-    const BRIDGE = "https://vocallus-bridge-production.up.railway.app";
+    const BRIDGE = "https://site--vocallus-bridge--y2bwrgfqb8qs.code.run";
     const $ = (id) => document.getElementById(id);
     const plan = (new URLSearchParams(location.search).get('plan') || '').toLowerCase();
     const wrap = $('pay-wrap'), host = $('payment-element'), oldBtn = $('pay-btn');

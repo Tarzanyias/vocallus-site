@@ -3925,7 +3925,7 @@ def render_page(path, builder):
 
 # --- edit.py: real Firestore data ---
 
-BRIDGE = "https://vocallus-bridge-production.up.railway.app"
+BRIDGE = "https://site--vocallus-bridge--y2bwrgfqb8qs.code.run"
 
 # Shared helper script — every app page loads Firebase via
 # window.whenFirebase; this adds an authed bridge fetch.
@@ -4183,7 +4183,7 @@ DASH_JS = '''
       var calls = [];
       var appts = [];
       var PLAN_LIMITS = { none: 0, pro: 300, max: 1500 };
-      var bridgeBase = "https://vocallus-bridge-production.up.railway.app";
+      var bridgeBase = "https://site--vocallus-bridge--y2bwrgfqb8qs.code.run";
 
       /* ---------- helpers ---------- */
       function fmtPhone(n) {
@@ -5652,7 +5652,7 @@ def render_page(path, builder):
 
 import re as _re_v2
 
-BRIDGE = "https://vocallus-bridge-production.up.railway.app"
+BRIDGE = "https://site--vocallus-bridge--y2bwrgfqb8qs.code.run"
 STRIPE_PUBLISHABLE_KEY = "pk_live_51UMzQBBlomEBThpkMWidPnPgr0j25tV3TpUb15xe3IqzicOUhqiNiGycJqaO3VBzBYSVna4QBmRI5GlS7e8Qx8nZ00yQhomtn9"
 
 
@@ -6340,7 +6340,7 @@ _DP_DASH_JS = """
 _DP_NUMBER_JS = """
   <script type="module">
     /* VN_NUMBER_MARKER */
-    const BRIDGE = "https://vocallus-bridge-production.up.railway.app";
+    const BRIDGE = "https://site--vocallus-bridge--y2bwrgfqb8qs.code.run";
     const panel = document.getElementById('panel-number');
 
     const fmt = (n) => {
@@ -7509,7 +7509,7 @@ _DP_HOURS_JS = """
 _DP_ALERTS_JS = """
   <script type="module">
     /* VA_ALERTS_MARKER */
-    const BRIDGE = "https://vocallus-bridge-production.up.railway.app";
+    const BRIDGE = "https://site--vocallus-bridge--y2bwrgfqb8qs.code.run";
     const SW_URL = '/firebase-messaging-sw.js';
     const MSG_SDK = "https://www.gstatic.com/firebasejs/10.12.2/firebase-messaging.js";
     const onDashboard = !!document.getElementById('panel-home');
@@ -7743,7 +7743,7 @@ _DP_ALERTS_JS = """
 _DP_DEMO_JS = """
   <script type="module">
     /* VD_DEMO_MARKER */
-    const BRIDGE = "https://vocallus-bridge-production.up.railway.app";
+    const BRIDGE = "https://site--vocallus-bridge--y2bwrgfqb8qs.code.run";
     const WS_URL = BRIDGE.replace(/^http/, 'ws') + '/demo-call';
     const $ = (id) => document.getElementById(id);
     const box = $('chat-preview');
@@ -8288,7 +8288,7 @@ _DP_VOICE_JS = """
       saveBtn.parentNode.insertBefore(wrap, saveBtn);
 
       let voice = 'default', plan = 'none', uid = null, fs = null, db = null, audio = null, playing = null, authUser = null;
-      const BRIDGE = "https://vocallus-bridge-production.up.railway.app";
+      const BRIDGE = "https://site--vocallus-bridge--y2bwrgfqb8qs.code.run";
       const fmtNum = (n) => { let d = String(n || '').replace(/[^0-9]/g, ''); if (d.length === 11 && d[0] === '1') d = d.slice(1);
         return d.length === 10 ? '(' + d.slice(0, 3) + ') ' + d.slice(3, 6) + '-' + d.slice(6) : n; };
       // What the server will really use on calls (number, AI, voice) + any problem.
@@ -9499,7 +9499,7 @@ _DP_CHECKOUT_JS = """
   </style>
   <script type="module">
     /* VX_CHECKOUT_MARKER */
-    const BRIDGE = "https://vocallus-bridge-production.up.railway.app";
+    const BRIDGE = "https://site--vocallus-bridge--y2bwrgfqb8qs.code.run";
     const $ = (id) => document.getElementById(id);
     const plan = (new URLSearchParams(location.search).get('plan') || '').toLowerCase();
     const wrap = $('pay-wrap'), host = $('payment-element'), oldBtn = $('pay-btn');
@@ -9657,7 +9657,7 @@ _DP_CHECKOUT_JS = """
 _DP_DELETE_JS = """
   <script type="module">
     /* VA_DELETE_MARKER */
-    const BRIDGE = "https://vocallus-bridge-production.up.railway.app";
+    const BRIDGE = "https://site--vocallus-bridge--y2bwrgfqb8qs.code.run";
     const $ = (id) => document.getElementById(id);
     const panel = $('panel-finances');
     if (panel) {
@@ -9792,7 +9792,7 @@ _DP_ACCOUNT_JS = """
     @media (prefers-reduced-motion: reduce) { #vu-menu, #vu-veil, #vu-box { transition: none; } }
   </style>
   <script type="module">
-    const BRIDGE = "https://vocallus-bridge-production.up.railway.app";
+    const BRIDGE = "https://site--vocallus-bridge--y2bwrgfqb8qs.code.run";
     const btn = document.getElementById('vu-acct');
     if (btn) {
       const I = (d) => '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">' + d + '</svg>';

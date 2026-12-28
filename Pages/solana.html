@@ -971,7 +971,7 @@
 
   <script type="module">
     /* VD_DEMO_MARKER */
-    const BRIDGE = "https://vocallus-bridge-production.up.railway.app";
+    const BRIDGE = "https://site--vocallus-bridge--y2bwrgfqb8qs.code.run";
     const WS_URL = BRIDGE.replace(/^http/, 'ws') + '/demo-call';
     const $ = (id) => document.getElementById(id);
     const box = $('chat-preview');
@@ -1513,7 +1513,7 @@
       saveBtn.parentNode.insertBefore(wrap, saveBtn);
 
       let voice = 'default', plan = 'none', uid = null, fs = null, db = null, audio = null, playing = null, authUser = null;
-      const BRIDGE = "https://vocallus-bridge-production.up.railway.app";
+      const BRIDGE = "https://site--vocallus-bridge--y2bwrgfqb8qs.code.run";
       const fmtNum = (n) => { let d = String(n || '').replace(/[^0-9]/g, ''); if (d.length === 11 && d[0] === '1') d = d.slice(1);
         return d.length === 10 ? '(' + d.slice(0, 3) + ') ' + d.slice(3, 6) + '-' + d.slice(6) : n; };
       // What the server will really use on calls (number, AI, voice) + any problem.
@@ -2014,7 +2014,7 @@
 
   <script type="module">
     /* VA_ALERTS_MARKER */
-    const BRIDGE = "https://vocallus-bridge-production.up.railway.app";
+    const BRIDGE = "https://site--vocallus-bridge--y2bwrgfqb8qs.code.run";
     const SW_URL = '/firebase-messaging-sw.js';
     const MSG_SDK = "https://www.gstatic.com/firebasejs/10.12.2/firebase-messaging.js";
     const onDashboard = !!document.getElementById('panel-home');
@@ -2286,7 +2286,7 @@
     @media (prefers-reduced-motion: reduce) { #vu-menu, #vu-veil, #vu-box { transition: none; } }
   </style>
   <script type="module">
-    const BRIDGE = "https://vocallus-bridge-production.up.railway.app";
+    const BRIDGE = "https://site--vocallus-bridge--y2bwrgfqb8qs.code.run";
     const btn = document.getElementById('vu-acct');
     if (btn) {
       const I = (d) => '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">' + d + '</svg>';
