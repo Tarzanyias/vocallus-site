@@ -970,6 +970,25 @@
         return token;
       }
 
+      // Already on -> keep this device registered (runs once per page, after the alert settings load).
+      let freshDone = false;
+      async function keepFresh() {
+        if (freshDone || !supported() || Notification.permission !== 'granted' || !pushDoc.enabled) return;
+        freshDone = true;
+        try {
+          const cfg = await fetch(BRIDGE + '/api/config').then(r => r.json());
+          if (!cfg.vapidKey) return;
+          const token = await startMessaging(cfg.vapidKey);
+          if (!token) return;
+          const old = token0();
+          try { localStorage.setItem('va_token', token); } catch (e) {}
+          const ref = fs.doc(db, 'users', uid, 'private', 'push');
+          if ((pushDoc.tokens || []).indexOf(token) === -1) await fs.setDoc(ref, { tokens: fs.arrayUnion(token) }, { merge: true });
+          if (old && old !== token) await fs.setDoc(ref, { tokens: fs.arrayRemove(old) }, { merge: true });
+          render();
+        } catch (e) { console.error('Alerts refresh:', e); }
+      }
+
       async function enable() {
         if (!supported() || !uid) return;
         busy = true; note = ''; render();
@@ -1032,7 +1051,7 @@
         onAuthStateChanged(auth, (user) => {
           if (!user) return;
           uid = user.uid;
-          fs.onSnapshot(fs.doc(db, 'users', uid, 'private', 'push'), (s) => { pushDoc = s.exists() ? s.data() : {}; render(); }, () => {});
+          fs.onSnapshot(fs.doc(db, 'users', uid, 'private', 'push'), (s) => { pushDoc = s.exists() ? s.data() : {}; render(); if (!s.metadata.fromCache) keepFresh(); }, () => {});
           let first = true;
           fs.onSnapshot(fs.doc(db, 'users', uid), async (s) => {
             userDoc = s.exists() ? s.data() : null;
@@ -1054,20 +1073,6 @@
                   if (!isOn()) open();
                 };
                 setTimeout(tryOpen, 900);
-              }
-              // Already on -> keep this device's alert token fresh and show alerts while the page is open.
-              if (supported() && Notification.permission === 'granted' && pushDoc.enabled) {
-                try {
-                  const cfg = await fetch(BRIDGE + '/api/config').then(r => r.json());
-                  if (cfg.vapidKey) {
-                    const token = await startMessaging(cfg.vapidKey);
-                    if (token && (pushDoc.tokens || []).indexOf(token) === -1) {
-                      await fs.setDoc(fs.doc(db, 'users', uid, 'private', 'push'), { tokens: fs.arrayUnion(token) }, { merge: true });
-                    }
-                    try { localStorage.setItem('va_token', token); } catch (e) {}
-                    render();
-                  }
-                } catch (e) {}
               }
             }
           }, () => {});

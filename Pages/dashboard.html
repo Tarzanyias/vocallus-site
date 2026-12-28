@@ -634,7 +634,7 @@
       var uid = null, user = null, plan = 'none';
       var calls = [];
       var appts = [];
-      var PLAN_LIMITS = { none: 0, pro: 1000, max: 1500 };
+      var PLAN_LIMITS = { none: 0, pro: 300, max: 1000 };
       var bridgeBase = "https://site--vocallus-bridge--y2bwrgfqb8qs.code.run";
 
       /* ---------- helpers ---------- */
@@ -1613,8 +1613,8 @@
     const panel = document.getElementById('panel-finances');
     const PLANS = {
       none: { name: 'Demo', price: 'Free', limit: 0 },
-      pro:  { name: 'Pro',  price: '$14.99 / month', limit: 1000 },
-      max:  { name: 'Max',  price: '$99.99 / month', limit: 1500 }
+      pro:  { name: 'Pro',  price: '$14.99 / month', limit: 300 },
+      max:  { name: 'Max',  price: '$99.99 / month', limit: 1000 }
     };
     if (panel) {
       const legacy = ['fin-plan', 'fin-minutes', 'fin-limit'].map(id => '<span id="' + id + '"></span>').join('');
@@ -2233,6 +2233,25 @@
         return token;
       }
 
+      // Already on -> keep this device registered (runs once per page, after the alert settings load).
+      let freshDone = false;
+      async function keepFresh() {
+        if (freshDone || !supported() || Notification.permission !== 'granted' || !pushDoc.enabled) return;
+        freshDone = true;
+        try {
+          const cfg = await fetch(BRIDGE + '/api/config').then(r => r.json());
+          if (!cfg.vapidKey) return;
+          const token = await startMessaging(cfg.vapidKey);
+          if (!token) return;
+          const old = token0();
+          try { localStorage.setItem('va_token', token); } catch (e) {}
+          const ref = fs.doc(db, 'users', uid, 'private', 'push');
+          if ((pushDoc.tokens || []).indexOf(token) === -1) await fs.setDoc(ref, { tokens: fs.arrayUnion(token) }, { merge: true });
+          if (old && old !== token) await fs.setDoc(ref, { tokens: fs.arrayRemove(old) }, { merge: true });
+          render();
+        } catch (e) { console.error('Alerts refresh:', e); }
+      }
+
       async function enable() {
         if (!supported() || !uid) return;
         busy = true; note = ''; render();
@@ -2295,7 +2314,7 @@
         onAuthStateChanged(auth, (user) => {
           if (!user) return;
           uid = user.uid;
-          fs.onSnapshot(fs.doc(db, 'users', uid, 'private', 'push'), (s) => { pushDoc = s.exists() ? s.data() : {}; render(); }, () => {});
+          fs.onSnapshot(fs.doc(db, 'users', uid, 'private', 'push'), (s) => { pushDoc = s.exists() ? s.data() : {}; render(); if (!s.metadata.fromCache) keepFresh(); }, () => {});
           let first = true;
           fs.onSnapshot(fs.doc(db, 'users', uid), async (s) => {
             userDoc = s.exists() ? s.data() : null;
@@ -2317,20 +2336,6 @@
                   if (!isOn()) open();
                 };
                 setTimeout(tryOpen, 900);
-              }
-              // Already on -> keep this device's alert token fresh and show alerts while the page is open.
-              if (supported() && Notification.permission === 'granted' && pushDoc.enabled) {
-                try {
-                  const cfg = await fetch(BRIDGE + '/api/config').then(r => r.json());
-                  if (cfg.vapidKey) {
-                    const token = await startMessaging(cfg.vapidKey);
-                    if (token && (pushDoc.tokens || []).indexOf(token) === -1) {
-                      await fs.setDoc(fs.doc(db, 'users', uid, 'private', 'push'), { tokens: fs.arrayUnion(token) }, { merge: true });
-                    }
-                    try { localStorage.setItem('va_token', token); } catch (e) {}
-                    render();
-                  }
-                } catch (e) {}
               }
             }
           }, () => {});

@@ -1487,9 +1487,11 @@
     if (saveBtn) {
       // tier: 'free' | 'pro' (Max voices can be added later with tier 'max')
       const V = [
-        { id: 'default', label: 'Solana', sub: 'Default voice', tier: 'free', imgs: ['logo.png'], audio: 'solana' },
-        { id: 'female', label: 'Female', sub: 'Pro voice', tier: 'pro', imgs: ['pfmale.png', 'pfemale.png', 'pfmales.png'], audio: 'pfmale' },
-        { id: 'male', label: 'Male', sub: 'Pro voice', tier: 'pro', imgs: ['pmale.png'], audio: 'pmale' }
+        { id: 'default', label: 'Solana', sub: 'Female voice', tier: 'free', imgs: ['logo.png'], audio: 'solana' },
+        { id: 'male', label: 'Solan', sub: 'Male voice', tier: 'pro', imgs: ['pmale.png'], audio: 'pmale' },
+        { id: 'mfmale', label: 'Sofia', sub: 'Warm female voice', tier: 'max', imgs: ['pfmale.png'], audio: 'sofia' },
+        { id: 'mmale', label: 'Marcus', sub: 'Smooth male voice', tier: 'max', imgs: ['pmale.png'], audio: 'marcus' },
+        { id: 'rmale', label: 'James', sub: 'Firm male voice', tier: 'max', imgs: ['pmale.png'], audio: 'james' }
       ];
       const RANK = { free: 0, pro: 1, max: 2 };
       const planRank = (p) => p === 'max' ? 2 : p === 'pro' ? 1 : 0;
@@ -1507,7 +1509,6 @@
             '<a href="pricing.html?back=solana" tabindex="-1" class="mt-2.5 inline-flex items-center justify-center px-3.5 py-1.5 rounded-lg bg-white text-black text-[12.5px] font-semibold hover:bg-gray-100">Upgrade</a>' +
           '</div>' +
         '</div>' +
-        '<p class="text-[12px] text-gray-500 mt-2">More voices coming soon.</p>' +
         '<p id="vv-note" class="text-[12px] text-gray-400 mt-1">Press play to hear a voice.</p>' +
         '<div id="vv-live" class="hidden mt-3 rounded-xl border px-3 py-2.5 text-[12.5px] leading-[1.45]"></div>';
       saveBtn.parentNode.insertBefore(wrap, saveBtn);
@@ -1536,7 +1537,6 @@
             if (!st.aiReady) { bad = true; lines.push('Add an API key in the AI provider card so calls can be answered.'); }
             if (st.savedVoice !== st.voice) lines.push('Your plan uses the default voice.');
             const P = {
-              'eleven-missing': "Max voices aren't switched on yet: the server needs ELEVENLABS_API_KEY in Railway. Calls use the default voice until then.",
               'eleven-key': 'ElevenLabs rejected the server key (ELEVENLABS_API_KEY). Calls fall back to the default voice.',
               'eleven-voice': "ElevenLabs can't find this voice in your account. Add it to My Voices in ElevenLabs or fix the voice ID in Railway.",
               'eleven-unreachable': "Couldn't reach ElevenLabs right now."
@@ -2146,6 +2146,25 @@
         return token;
       }
 
+      // Already on -> keep this device registered (runs once per page, after the alert settings load).
+      let freshDone = false;
+      async function keepFresh() {
+        if (freshDone || !supported() || Notification.permission !== 'granted' || !pushDoc.enabled) return;
+        freshDone = true;
+        try {
+          const cfg = await fetch(BRIDGE + '/api/config').then(r => r.json());
+          if (!cfg.vapidKey) return;
+          const token = await startMessaging(cfg.vapidKey);
+          if (!token) return;
+          const old = token0();
+          try { localStorage.setItem('va_token', token); } catch (e) {}
+          const ref = fs.doc(db, 'users', uid, 'private', 'push');
+          if ((pushDoc.tokens || []).indexOf(token) === -1) await fs.setDoc(ref, { tokens: fs.arrayUnion(token) }, { merge: true });
+          if (old && old !== token) await fs.setDoc(ref, { tokens: fs.arrayRemove(old) }, { merge: true });
+          render();
+        } catch (e) { console.error('Alerts refresh:', e); }
+      }
+
       async function enable() {
         if (!supported() || !uid) return;
         busy = true; note = ''; render();
@@ -2208,7 +2227,7 @@
         onAuthStateChanged(auth, (user) => {
           if (!user) return;
           uid = user.uid;
-          fs.onSnapshot(fs.doc(db, 'users', uid, 'private', 'push'), (s) => { pushDoc = s.exists() ? s.data() : {}; render(); }, () => {});
+          fs.onSnapshot(fs.doc(db, 'users', uid, 'private', 'push'), (s) => { pushDoc = s.exists() ? s.data() : {}; render(); if (!s.metadata.fromCache) keepFresh(); }, () => {});
           let first = true;
           fs.onSnapshot(fs.doc(db, 'users', uid), async (s) => {
             userDoc = s.exists() ? s.data() : null;
@@ -2230,20 +2249,6 @@
                   if (!isOn()) open();
                 };
                 setTimeout(tryOpen, 900);
-              }
-              // Already on -> keep this device's alert token fresh and show alerts while the page is open.
-              if (supported() && Notification.permission === 'granted' && pushDoc.enabled) {
-                try {
-                  const cfg = await fetch(BRIDGE + '/api/config').then(r => r.json());
-                  if (cfg.vapidKey) {
-                    const token = await startMessaging(cfg.vapidKey);
-                    if (token && (pushDoc.tokens || []).indexOf(token) === -1) {
-                      await fs.setDoc(fs.doc(db, 'users', uid, 'private', 'push'), { tokens: fs.arrayUnion(token) }, { merge: true });
-                    }
-                    try { localStorage.setItem('va_token', token); } catch (e) {}
-                    render();
-                  }
-                } catch (e) {}
               }
             }
           }, () => {});

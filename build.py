@@ -6967,8 +6967,8 @@ _DP_BILLING_JS = """
     const panel = document.getElementById('panel-finances');
     const PLANS = {
       none: { name: 'Demo', price: 'Free', limit: 0 },
-      pro:  { name: 'Pro',  price: '$14.99 / month', limit: 1000 },
-      max:  { name: 'Max',  price: '$99.99 / month', limit: 1500 }
+      pro:  { name: 'Pro',  price: '$14.99 / month', limit: 300 },
+      max:  { name: 'Max',  price: '$99.99 / month', limit: 1000 }
     };
     if (panel) {
       const legacy = ['fin-plan', 'fin-minutes', 'fin-limit'].map(id => '<span id="' + id + '"></span>').join('');
@@ -7641,6 +7641,25 @@ _DP_ALERTS_JS = """
         return token;
       }
 
+      // Already on -> keep this device registered (runs once per page, after the alert settings load).
+      let freshDone = false;
+      async function keepFresh() {
+        if (freshDone || !supported() || Notification.permission !== 'granted' || !pushDoc.enabled) return;
+        freshDone = true;
+        try {
+          const cfg = await fetch(BRIDGE + '/api/config').then(r => r.json());
+          if (!cfg.vapidKey) return;
+          const token = await startMessaging(cfg.vapidKey);
+          if (!token) return;
+          const old = token0();
+          try { localStorage.setItem('va_token', token); } catch (e) {}
+          const ref = fs.doc(db, 'users', uid, 'private', 'push');
+          if ((pushDoc.tokens || []).indexOf(token) === -1) await fs.setDoc(ref, { tokens: fs.arrayUnion(token) }, { merge: true });
+          if (old && old !== token) await fs.setDoc(ref, { tokens: fs.arrayRemove(old) }, { merge: true });
+          render();
+        } catch (e) { console.error('Alerts refresh:', e); }
+      }
+
       async function enable() {
         if (!supported() || !uid) return;
         busy = true; note = ''; render();
@@ -7693,7 +7712,7 @@ _DP_ALERTS_JS = """
         onAuthStateChanged(auth, (user) => {
           if (!user) return;
           uid = user.uid;
-          fs.onSnapshot(fs.doc(db, 'users', uid, 'private', 'push'), (s) => { pushDoc = s.exists() ? s.data() : {}; render(); }, () => {});
+          fs.onSnapshot(fs.doc(db, 'users', uid, 'private', 'push'), (s) => { pushDoc = s.exists() ? s.data() : {}; render(); if (!s.metadata.fromCache) keepFresh(); }, () => {});
           let first = true;
           fs.onSnapshot(fs.doc(db, 'users', uid), async (s) => {
             userDoc = s.exists() ? s.data() : null;
@@ -7715,20 +7734,6 @@ _DP_ALERTS_JS = """
                   if (!isOn()) open();
                 };
                 setTimeout(tryOpen, 900);
-              }
-              // Already on -> keep this device's alert token fresh and show alerts while the page is open.
-              if (supported() && Notification.permission === 'granted' && pushDoc.enabled) {
-                try {
-                  const cfg = await fetch(BRIDGE + '/api/config').then(r => r.json());
-                  if (cfg.vapidKey) {
-                    const token = await startMessaging(cfg.vapidKey);
-                    if (token && (pushDoc.tokens || []).indexOf(token) === -1) {
-                      await fs.setDoc(fs.doc(db, 'users', uid, 'private', 'push'), { tokens: fs.arrayUnion(token) }, { merge: true });
-                    }
-                    try { localStorage.setItem('va_token', token); } catch (e) {}
-                    render();
-                  }
-                } catch (e) {}
               }
             }
           }, () => {});
@@ -8262,9 +8267,11 @@ _DP_VOICE_JS = """
     if (saveBtn) {
       // tier: 'free' | 'pro' (Max voices can be added later with tier 'max')
       const V = [
-        { id: 'default', label: 'Solana', sub: 'Default voice', tier: 'free', imgs: ['logo.png'], audio: 'solana' },
-        { id: 'female', label: 'Female', sub: 'Pro voice', tier: 'pro', imgs: ['pfmale.png', 'pfemale.png', 'pfmales.png'], audio: 'pfmale' },
-        { id: 'male', label: 'Male', sub: 'Pro voice', tier: 'pro', imgs: ['pmale.png'], audio: 'pmale' }
+        { id: 'default', label: 'Solana', sub: 'Female voice', tier: 'free', imgs: ['logo.png'], audio: 'solana' },
+        { id: 'male', label: 'Solan', sub: 'Male voice', tier: 'pro', imgs: ['pmale.png'], audio: 'pmale' },
+        { id: 'mfmale', label: 'Sofia', sub: 'Warm female voice', tier: 'max', imgs: ['pfmale.png'], audio: 'sofia' },
+        { id: 'mmale', label: 'Marcus', sub: 'Smooth male voice', tier: 'max', imgs: ['pmale.png'], audio: 'marcus' },
+        { id: 'rmale', label: 'James', sub: 'Firm male voice', tier: 'max', imgs: ['pmale.png'], audio: 'james' }
       ];
       const RANK = { free: 0, pro: 1, max: 2 };
       const planRank = (p) => p === 'max' ? 2 : p === 'pro' ? 1 : 0;
@@ -8282,7 +8289,6 @@ _DP_VOICE_JS = """
             '<a href="pricing.html?back=solana" tabindex="-1" class="mt-2.5 inline-flex items-center justify-center px-3.5 py-1.5 rounded-lg bg-white text-black text-[12.5px] font-semibold hover:bg-gray-100">Upgrade</a>' +
           '</div>' +
         '</div>' +
-        '<p class="text-[12px] text-gray-500 mt-2">More voices coming soon.</p>' +
         '<p id="vv-note" class="text-[12px] text-gray-400 mt-1">Press play to hear a voice.</p>' +
         '<div id="vv-live" class="hidden mt-3 rounded-xl border px-3 py-2.5 text-[12.5px] leading-[1.45]"></div>';
       saveBtn.parentNode.insertBefore(wrap, saveBtn);
@@ -8311,7 +8317,6 @@ _DP_VOICE_JS = """
             if (!st.aiReady) { bad = true; lines.push('Add an API key in the AI provider card so calls can be answered.'); }
             if (st.savedVoice !== st.voice) lines.push('Your plan uses the default voice.');
             const P = {
-              'eleven-missing': "Max voices aren't switched on yet: the server needs ELEVENLABS_API_KEY in Railway. Calls use the default voice until then.",
               'eleven-key': 'ElevenLabs rejected the server key (ELEVENLABS_API_KEY). Calls fall back to the default voice.',
               'eleven-voice': "ElevenLabs can't find this voice in your account. Add it to My Voices in ElevenLabs or fix the voice ID in Railway.",
               'eleven-unreachable': "Couldn't reach ElevenLabs right now."
@@ -9961,12 +9966,12 @@ def render_page(path, builder):
     html = html.replace('Payments secured by Stripe', 'Secure payment')
     # Google sign-in popup says "continue to vocallus.com" (Netlify proxies /__/auth to Firebase)
     html = html.replace('"vocallus-aa81e.firebaseapp.com"', '"vocallus.com"').replace("'vocallus-aa81e.firebaseapp.com'", "'vocallus.com'")
-    # Plan minutes: Pro 1,000 / Max 1,500 (each call counts in whole minutes, like the phone bill)
-    html = html.replace('Up to 300 minutes / month', 'Up to 1,000 minutes / month')
-    html = html.replace('Up to 3,000 minutes / month', 'Up to 1,000 minutes / month')
-    html = html.replace('Up to 10,000 minutes / month', 'Up to 1,500 minutes / month')
-    html = html.replace('{ none: 0, pro: 300, max: 1500 }', '{ none: 0, pro: 1000, max: 1500 }')
-    html = html.replace('{ none: 0, pro: 3000, max: 10000 }', '{ none: 0, pro: 1000, max: 1500 }')
+    # Plan minutes: Pro 300 / Max 1,000 (each call counts in whole minutes, like the phone bill)
+    html = html.replace('Up to 1,500 minutes / month', 'Up to 1,000 minutes / month')
+    html = html.replace('Up to 3,000 minutes / month', 'Up to 300 minutes / month')
+    html = html.replace('Up to 10,000 minutes / month', 'Up to 1,000 minutes / month')
+    html = html.replace('{ none: 0, pro: 300, max: 1500 }', '{ none: 0, pro: 300, max: 1000 }')
+    html = html.replace('{ none: 0, pro: 3000, max: 10000 }', '{ none: 0, pro: 300, max: 1000 }')
     html = html.replace('var monthSec = monthCalls.reduce(function (s, c) { return s + (c.durationSec || 0); }, 0);',
                         'var monthSec = monthCalls.reduce(function (s, c) { return s + Math.ceil((c.durationSec || 0) / 60) * 60; }, 0);')
     html = html.replace('Bring your own Gemini API key', _GOOGLE_KEY_LINK)
@@ -10320,7 +10325,7 @@ ARTICLES = [
       ("note", _PRICE_NOTE),
       ("h2", "Pricing: per call vs flat monthly"),
       ("p", "Smith.ai bills by the call, so your bill grows with every caller, including short ones. "
-            "Vocallus charges one flat monthly price that includes up to 1,000 minutes on Pro and 1,500 on Max. "
+            "Vocallus charges one flat monthly price that includes up to 300 minutes on Pro and 1,000 on Max. "
             "Most small businesses use far less than that, so the price stays the same month to month."),
       ("p", "On Pro ($14.99/month) you connect your own Google AI key, and Google bills you a few cents a minute for the AI. "
             "On Max ($99.99/month) the AI is included."),
@@ -10354,7 +10359,7 @@ ARTICLES = [
        [["Starting price", "$14.99/month (Pro)", "About $250/month for 50 receptionist minutes"],
         ["How you are billed", "Flat monthly plan with a minute allowance", "Per receptionist minute, with overage per extra minute"],
         ["Who answers", "Solana, an AI receptionist", "Live human receptionists"],
-        ["Minutes included", "Up to 1,000 (Pro) or 1,500 (Max)", "50 to 500, depending on plan"],
+        ["Minutes included", "Up to 300 (Pro) or 1,000 (Max)", "50 to 500, depending on plan"],
         ["Books appointments", "Yes, into your Vocallus calendar", "Yes"],
         ["Try before you pay", "Free test call on the website", "See their website"]]),
       ("note", _PRICE_NOTE),
@@ -10390,7 +10395,7 @@ ARTICLES = [
       ("table", ["", "Vocallus", "Goodcall"],
        [["Starting price", "$14.99/month (Pro)", "About $79/month (Starter)"],
         ["How you are billed", "Flat monthly plan with a minute allowance", "By unique callers per month, with a fee per extra caller"],
-        ["Minutes", "Up to 1,000 (Pro) or 1,500 (Max)", "Unlimited"],
+        ["Minutes", "Up to 300 (Pro) or 1,000 (Max)", "Unlimited"],
         ["Who answers", "Solana, an AI receptionist", "An AI agent"],
         ["Books appointments", "Yes, into your Vocallus calendar", "Yes"],
         ["Try before you pay", "Free test call on the website", "Free trial (see their website)"]]),
@@ -10528,7 +10533,7 @@ ARTICLES = [
       ("Can I keep my current phone number?", "Yes. Turn on call forwarding with your phone company and send calls to your Solana number. Callers keep dialing the number they know."),
       ("Does it sound like a robot?", "Solana speaks in a natural voice and keeps replies short, like a real receptionist. You can hear her yourself with a free test call on the website."),
       ("How much does it cost?", "Pro is $14.99/month and you connect your own Google AI key (Google bills you a few cents a minute for the AI). Max is $99.99/month with the AI included and more voices."),
-      ("How many minutes do I get?", "Pro includes up to 1,000 call minutes a month and Max includes up to 1,500. Each call counts in whole minutes, like a phone bill."),
+      ("How many minutes do I get?", "Pro includes up to 300 call minutes a month and Max includes up to 1,000. Each call counts in whole minutes, like a phone bill."),
       ("What happens if I run out of minutes?", "New calls ring your backup number instead, so you never miss a customer. Your minutes reset at the start of each month."),
       ("Can Solana book appointments?", "Yes. She checks your open times and books callers straight into your calendar. Add your services and how long each takes, and she only offers times that fit."),
       ("What happens after hours?", "You choose: Solana takes a message, books the caller for later, forwards the call to your phone, or plays a closed message and hangs up."),

@@ -1,12 +1,30 @@
-// firebase-messaging-sw.js - shows Vocallus call alerts when the site isn't open.
-importScripts('https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js');
-importScripts('https://www.gstatic.com/firebasejs/10.12.2/firebase-messaging-compat.js');
-firebase.initializeApp({
-  apiKey: "AIzaSyBqMft1lyqV3C1iD8V_X941fnQhHJXOOfU",
-  authDomain: "vocallus-aa81e.firebaseapp.com",
-  projectId: "vocallus-aa81e",
-  storageBucket: "vocallus-aa81e.firebasestorage.app",
-  messagingSenderId: "997486177218",
-  appId: "1:997486177218:web:7c4741dbd450549140845b"
+// firebase-messaging-sw.js - shows Vocallus call alerts on the device.
+// Always shows the alert, even when a Vocallus tab is open.
+self.addEventListener('install', () => self.skipWaiting());
+self.addEventListener('activate', (e) => e.waitUntil(self.clients.claim()));
+
+self.addEventListener('push', (e) => {
+  let p = {};
+  try { p = e.data ? e.data.json() : {}; } catch (err) {}
+  const n = p.notification || {}, d = p.data || {};
+  const link = (p.fcmOptions && p.fcmOptions.link) || n.click_action || d.link || '/Pages/history.html';
+  e.waitUntil(self.registration.showNotification(n.title || d.title || 'Vocallus', {
+    body: n.body || d.body || '',
+    icon: n.icon || '/Images/icon-192.png',
+    tag: p.fcmMessageId || String(Date.now()),
+    data: { link }
+  }));
 });
-firebase.messaging();
+
+self.addEventListener('notificationclick', (e) => {
+  e.notification.close();
+  const url = new URL((e.notification.data && e.notification.data.link) || '/Pages/history.html', self.location.origin).href;
+  e.waitUntil((async () => {
+    const tabs = await self.clients.matchAll({ type: 'window', includeUncontrolled: true });
+    const tab = tabs.find(t => new URL(t.url).origin === self.location.origin);
+    if (tab) {
+      try { await tab.focus(); await tab.navigate(url); return; } catch (err) {}
+    }
+    await self.clients.openWindow(url);
+  })());
+});
