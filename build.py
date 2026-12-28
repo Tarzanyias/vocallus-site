@@ -8203,8 +8203,10 @@ _DP_PROVIDER_JS = """
         pill.textContent = connected ? 'Connected' : 'Not connected';
         pill.className = 'text-[11px] font-semibold uppercase tracking-wider px-2.5 py-1 rounded-full ' + (connected ? 'bg-green-50 text-green-700' : 'bg-gray-100 text-gray-600');
         const note = $('vp-note');
-        const msg = plan === 'max' ? 'Your Max plan includes AI, so no key is needed. Add one only if you want to use your own.'
-                  : plan === 'pro' ? '' : 'You can test for free now. Your key is used for phone calls once you are on Pro.';
+        const msg = plan === 'max' ? 'Your Max plan includes AI, so no key is needed.'
+                  : hasSaved ? (plan === 'pro' ? '' : 'Your tests now use this key. Phone calls start when you are on Pro.')
+                  : selected === 'openai' ? 'Save an OpenAI key to use ChatGPT. Until then, tests use Google Gemini for free.'
+                  : plan === 'pro' ? 'Save a key so Solana can answer your calls.' : 'Test for free now, no key needed. Tests use Google Gemini.';
         note.textContent = msg; note.classList.toggle('hidden', !msg);
       }
       render();
@@ -8518,9 +8520,20 @@ _DP_ONBOARD_JS = """
     veil.innerHTML =
       '<div id="vo-card" class="bg-white rounded-3xl w-full max-w-[560px] max-h-[92vh] overflow-y-auto p-7" style="transform:translateY(12px) scale(.98);transition:transform .28s cubic-bezier(.16,1,.3,1);box-shadow:0 24px 60px rgba(0,0,0,.2)">' +
         '<div class="text-[12px] font-semibold uppercase tracking-wide text-gray-400">Quick setup</div>' +
-        '<h2 class="text-[22px] font-semibold text-gray-900 mt-1">Tell Solana about your business</h2>' +
-        '<p class="text-[14px] text-gray-500 mt-1.5">She uses this to answer questions and book the right amount of time. You can change it any time on the Solana page.</p>' +
+        '<h2 id="vo-title" class="text-[22px] font-semibold text-gray-900 mt-1"></h2>' +
+        '<p id="vo-sub" class="text-[14px] text-gray-500 mt-1.5"></p>' +
         '<div id="vo-reason" class="text-[13px] font-semibold text-gray-900 bg-gray-50 border border-gray-200 rounded-xl px-3.5 py-2.5" style="max-height:0;opacity:0;overflow:hidden;margin-top:0;padding-top:0;padding-bottom:0;transition:all .25s ease"></div>' +
+        '<form id="vo-site" class="mt-5" style="display:none">' +
+          '<label for="vo-url" class="block text-[13px] font-semibold text-gray-700 mb-1.5">Your website</label>' +
+          '<input id="vo-url" type="text" inputmode="url" autocomplete="url" autocapitalize="off" spellcheck="false" class="' + fld + '" placeholder="acmedental.com">' +
+          '<div id="vo-step" role="status" class="flex items-center gap-2 text-[13px] text-gray-600 mt-3" style="min-height:20px"></div>' +
+          '<div class="flex items-center justify-between gap-2 mt-4 flex-wrap">' +
+            '<button id="vo-manual" type="button" class="px-3 py-2.5 -ml-3 rounded-xl text-[13.5px] font-semibold text-gray-600 hover:bg-gray-100 transition-colors">No website? Fill it in myself</button>' +
+            '<button id="vo-build" type="submit" class="btn-primary min-w-[190px] px-5 py-2.5 rounded-xl text-[14px] font-semibold">Create my receptionist</button>' +
+          '</div>' +
+        '</form>' +
+        '<div id="vo-form">' +
+        '<div id="vo-found" class="mt-5 rounded-xl border border-gray-200 bg-gray-50 px-3.5 py-3 text-[13px] text-gray-700" style="display:none"></div>' +
         '<label class="block text-[13px] font-semibold text-gray-700 mt-5 mb-1.5">Business name</label>' +
         '<input id="vo-name" class="' + fld + '" placeholder="Acme Dental">' +
         '<label class="block text-[13px] font-semibold text-gray-700 mt-4 mb-1.5">What you do</label>' +
@@ -8533,10 +8546,18 @@ _DP_ONBOARD_JS = """
         '<div id="vo-svcs"></div>' +
         '<button id="vo-add" type="button" class="inline-flex items-center gap-1.5 text-[13.5px] font-semibold text-gray-900 px-3 py-2 rounded-lg hover:bg-gray-100 transition-colors">' +
           '<svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>Add appointment type</button>' +
+        '<div id="vo-extra" style="display:none" class="mt-5 space-y-3">' +
+          '<label id="vo-hrow" class="flex items-start gap-2.5 text-[13.5px] text-gray-800 cursor-pointer"><input id="vo-usehrs" type="checkbox" checked class="mt-0.5 w-4 h-4 accent-black">' +
+            '<span><span class="font-semibold">Use these hours</span><br><span id="vo-hrs" class="text-gray-500"></span></span></label>' +
+          '<label class="flex items-start gap-2.5 text-[13.5px] text-gray-800 cursor-pointer"><input id="vo-usepr" type="checkbox" checked class="mt-0.5 w-4 h-4 accent-black">' +
+            '<span><span class="font-semibold">Update what Solana knows and says</span><br><span class="text-gray-500">Replaces her current instructions with the ones below.</span></span></label>' +
+          '<textarea id="vo-prompt" rows="7" aria-label="Instructions for Solana" class="' + fld + ' text-[13px] leading-[1.55]" style="resize:vertical"></textarea>' +
+        '</div>' +
         '<div id="vo-err" class="hidden text-[13px] text-red-600 mt-2"></div>' +
         '<div class="flex items-center justify-end gap-2 mt-6">' +
           '<button id="vo-skip" class="px-4 py-2.5 rounded-xl text-[14px] font-semibold text-gray-600 hover:bg-gray-100 transition-colors">Skip for now</button>' +
           '<button id="vo-save" class="btn-primary min-w-[110px] px-5 py-2.5 rounded-xl text-[14px] font-semibold">Save</button>' +
+        '</div>' +
         '</div>' +
       '</div>';
     document.body.appendChild(veil);
@@ -8564,7 +8585,78 @@ _DP_ONBOARD_JS = """
     }
     $('vo-add').onclick = () => { const r = addRow('', Number(data.appointmentLength) || 30, true); setTimeout(() => r.querySelector('input').focus(), 60); };
 
+    // ---------- website -> filled in by AI, the owner checks it ----------
+    let gen = null, building = 0, auth = null;
+    const TEXT = {
+      site: ['Set Solana up from your website', 'Paste your website. She reads it and fills in your services, hours and answers. You check everything before it is saved.'],
+      form: ['Tell Solana about your business', 'She uses this to answer questions and book the right amount of time. You can change it any time on the Solana page.'],
+      check: ['Check what Solana learned', 'Fix anything that is wrong, then save.']
+    };
+    const pending = () => { try { return localStorage.getItem('vc_site') || ''; } catch (e) { return ''; } };
+    function stage(name) {
+      $('vo-title').textContent = TEXT[name][0]; $('vo-sub').textContent = TEXT[name][1];
+      $('vo-site').style.display = name === 'site' ? '' : 'none';
+      $('vo-form').style.display = name === 'site' ? 'none' : '';
+      $('vo-found').style.display = $('vo-extra').style.display = name === 'check' ? '' : 'none';
+      card.scrollTop = 0;
+    }
+    function hoursText(h) {
+      const D = ['mon', 'tue', 'wed', 'thu', 'fri', 'sat', 'sun'], N = { mon: 'Mon', tue: 'Tue', wed: 'Wed', thu: 'Thu', fri: 'Fri', sat: 'Sat', sun: 'Sun' };
+      const t12 = (t) => { let [a, b] = t.split(':').map(Number); const ap = a >= 12 ? 'PM' : 'AM'; a = a % 12 || 12; return a + (b ? ':' + String(b).padStart(2, '0') : '') + ' ' + ap; };
+      const val = (d) => h[d].closed ? 'Closed' : t12(h[d].open) + ' to ' + t12(h[d].close);
+      const out = [];
+      for (let i = 0; i < 7;) { let j = i; while (j < 6 && val(D[j + 1]) === val(D[i])) j++; out.push(N[D[i]] + (j > i ? '\u2013' + N[D[j]] : '') + ': ' + val(D[i])); i = j + 1; }
+      return out.join(', ');
+    }
+    const SPIN2 = '<svg class="vc-spin w-4 h-4 flex-shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><path d="M21 12a9 9 0 1 1-9-9" stroke-linecap="round"/></svg>';
+    function step(msg, bad) {
+      const el = $('vo-step');
+      el.className = 'flex items-center gap-2 text-[13px] mt-3 ' + (bad ? 'text-red-600' : 'text-gray-600');
+      el.innerHTML = (msg && !bad ? SPIN2 : '') + '<span></span>'; el.lastChild.textContent = msg || '';
+    }
+    async function build() {
+      const url = $('vo-url').value.trim(), btn = $('vo-build');
+      if (!url) { step('Paste your website first, for example acmedental.com.', true); $('vo-url').focus(); return; }
+      if (!auth || !auth.currentUser) { step('Please sign in again.', true); return; }
+      const run = ++building;
+      btn.disabled = true; btn.textContent = 'Working…';
+      const say = ['Reading your website', 'Finding your services and hours', 'Writing what Solana should say', 'Almost done'];
+      let i = 0; step(say[0]);
+      const t = setInterval(() => { if (i < say.length - 1) step(say[++i]); }, 3500);
+      try {
+        const tok = await auth.currentUser.getIdToken();
+        const res = await fetch("https://site--vocallus-bridge--y2bwrgfqb8qs.code.run/api/setup/website", {
+          method: 'POST', headers: { 'Authorization': 'Bearer ' + tok, 'Content-Type': 'application/json' }, body: JSON.stringify({ url }) });
+        const j = await res.json().catch(() => ({}));
+        if (!res.ok) throw new Error(j.error || 'Something went wrong. Try again, or fill it in yourself.');
+        if (run !== building) return;
+        gen = j;
+        try { localStorage.removeItem('vc_site'); } catch (e) {}
+        $('vo-name').value = j.company || data.company || '';
+        $('vo-about').value = j.businessDescription || '';
+        list.innerHTML = '';
+        (j.services && j.services.length ? j.services : [{ name: '', minutes: 30 }]).forEach(s => addRow(s.name, s.minutes, false));
+        let host = url; try { host = new URL(j.website).hostname.replace(/^www[.]/, ''); } catch (e) {}
+        $('vo-found').textContent = 'Read ' + j.pages + (j.pages === 1 ? ' page' : ' pages') + ' on ' + host + '. The appointment lengths are guesses, so check those.' + (j.hours ? '' : ' We could not find your hours. Set them on the Calendar page.');
+        $('vo-hrow').style.display = j.hours ? '' : 'none';
+        $('vo-hrs').textContent = j.hours ? hoursText(j.hours) : '';
+        $('vo-usehrs').checked = !!j.hours; $('vo-usepr').checked = true;
+        $('vo-prompt').value = j.systemPrompt || '';
+        step(''); stage('check');
+      } catch (e) {
+        if (run === building) step(e.message === 'Failed to fetch' ? 'Could not reach Vocallus. Check your internet and try again.' : e.message, true);
+      } finally { clearInterval(t); if (run === building) { btn.disabled = false; btn.textContent = 'Create my receptionist'; } }
+    }
+    $('vo-site').addEventListener('submit', (e) => { e.preventDefault(); build(); });
+    $('vo-manual').onclick = () => { building++; step(''); $('vo-build').disabled = false; $('vo-build').textContent = 'Create my receptionist'; try { localStorage.removeItem('vc_site'); } catch (e) {} stage('form'); };
+
     function open(reason, required) {
+      const site = pending();
+      gen = null; building++; step('');
+      $('vo-build').disabled = false; $('vo-build').textContent = 'Create my receptionist';
+      $('vo-url').value = site || data.website || '';
+      stage(reason === 'site' || site || blank(data) ? 'site' : 'form');
+      if (site && auth && auth.currentUser) setTimeout(build, 500);
       mustFill = !!required;
       $('vo-skip').textContent = mustFill ? 'Not now' : 'Skip for now';
       if (mustFill) reason = 'testRequired';
@@ -8587,6 +8679,8 @@ _DP_ONBOARD_JS = """
       return new Promise((res) => { resolver = res; });
     }
     function close(result) {
+      building++;
+      try { localStorage.removeItem('vc_site'); } catch (e) {}
       veil.style.opacity = '0'; veil.style.pointerEvents = 'none';
       card.style.transform = 'translateY(12px) scale(.98)';
       setTimeout(done, 220);
@@ -8608,8 +8702,20 @@ _DP_ONBOARD_JS = """
       try {
         const upd = { businessDescription: about, services };
         if (name) upd.company = name;
+        if (gen) {
+          if (gen.website) fs.setDoc(fs.doc(db, 'users', uid), { website: gen.website }, { merge: true }).catch(() => {});
+          if (gen.hours && $('vo-usehrs').checked) {
+            upd.hours = gen.hours;
+            const tz = Intl.DateTimeFormat().resolvedOptions().timeZone;
+            if (!data.timezone && ['America/New_York', 'America/Chicago', 'America/Denver', 'America/Phoenix', 'America/Los_Angeles', 'America/Anchorage', 'Pacific/Honolulu'].indexOf(tz) !== -1) upd.timezone = tz;
+          }
+          const pr = $('vo-prompt').value.trim();
+          if (pr && $('vo-usepr').checked) upd.systemPrompt = pr;
+        }
         await fs.setDoc(fs.doc(db, 'users', uid), upd, { merge: true });
         data = Object.assign({}, data, upd);
+        const box = $('system-prompt');                    // Solana page: show the new instructions right away
+        if (box && upd.systemPrompt) { box.value = upd.systemPrompt; box.dispatchEvent(new Event('input', { bubbles: true })); }
         close(true);
       } catch (e) { btn.disabled = false; btn.textContent = 'Save'; err.textContent = 'Could not save: ' + e.message; err.classList.remove('hidden'); }
     };
@@ -8643,6 +8749,12 @@ _DP_ONBOARD_JS = """
           '<div id="vo-chips" class="flex flex-wrap gap-1.5"></div>';
         (about.parentElement || about).appendChild(box);
         $('vo-edit').onclick = () => open();
+        const im = document.createElement('button');
+        im.type = 'button'; im.id = 'vo-import';
+        im.className = 'mb-4 w-full inline-flex items-center justify-center gap-2 rounded-xl border border-gray-200 bg-white px-4 py-2.5 text-[13.5px] font-semibold text-gray-900 hover:border-gray-900 transition-colors';
+        im.innerHTML = '<svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"/></svg>Fill in from my website';
+        im.onclick = () => open('site');
+        about.parentElement.insertBefore(im, about.parentElement.firstChild);
       }
       const svcs = Array.isArray(data.services) ? data.services : [];
       $('vo-chips').innerHTML = svcs.length
@@ -8656,7 +8768,8 @@ _DP_ONBOARD_JS = """
       const { getAuth, onAuthStateChanged } = await import("https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js");
       fs = await import("https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js");
       db = fs.getFirestore(app);
-      onAuthStateChanged(getAuth(app), (user) => {
+      auth = getAuth(app);
+      onAuthStateChanged(auth, (user) => {
         if (!user) return done();
         uid = user.uid;
         let asked = false;
@@ -8667,7 +8780,7 @@ _DP_ONBOARD_JS = """
           if (snap.metadata.fromCache) return;
           if (asked || !AUTO) return;
           asked = true;
-          if (skipped || String(data.businessDescription || '').trim()) return done();
+          if (!pending() && (skipped || String(data.businessDescription || '').trim())) return done();
           open();
         }, () => done());
       });
@@ -10676,6 +10789,116 @@ def render_page(path, builder):
 
 
 # --- end deepseek_python.py ---
+
+
+# ======================= Home page: website box, live call card, how it works (VH_HOME_MARKER) =======================
+
+_HOME_MAIN = r"""<main class="flex-1"><!-- VH_HOME_MARKER -->
+  <style>
+    .vh-in { opacity: 0; animation: vhIn .45s cubic-bezier(.16,1,.3,1) forwards; }
+    @keyframes vhIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
+    .vh-bar { width: 3px; border-radius: 2px; background: #fff; height: 22px; transform: scaleY(.25); animation: vhBar 1.1s ease-in-out infinite alternate; }
+    @keyframes vhBar { to { transform: scaleY(1); } }
+    .vh-box:focus-within { border-color: #111111; box-shadow: 0 0 0 4px rgba(17,17,17,.08); }
+    @media (prefers-reduced-motion: reduce) { .vh-in { animation: none; opacity: 1; } .vh-bar { animation: none; transform: scaleY(.6); } }
+  </style>
+  <section class="hero-fit bg-white">
+    <div class="max-w-[1400px] mx-auto px-6 lg:px-12 py-10 lg:py-16 w-full">
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-16 items-center">
+        <div class="lg:col-span-7">
+          <h1 class="text-4xl sm:text-5xl lg:text-[60px] xl:text-[68px] font-bold leading-[1.04] tracking-[-0.04em] text-[#111111]" style="text-wrap:balance">Answer calls 24/7 with Solana</h1>
+          <p class="mt-6 text-[17px] sm:text-[19px] leading-[1.55] text-[#55565B] max-w-[540px]">She picks up when you can't, answers questions about your business, books appointments and takes messages. Paste your website and she sets herself up.</p>
+          <form class="vh-site mt-9 max-w-[560px]" novalidate>
+            <div class="vh-box flex flex-col sm:flex-row gap-2 rounded-2xl border border-neutral-300 bg-white p-2 transition">
+              <label for="vh-url" class="sr-only">Your business website</label>
+              <input id="vh-url" name="site" type="text" inputmode="url" autocomplete="url" autocapitalize="off" spellcheck="false" placeholder="yourbusiness.com" class="flex-1 min-w-0 bg-transparent px-4 py-3 text-[17px] text-[#111111] placeholder-neutral-500 focus:outline-none">
+              <button type="submit" class="btn-primary inline-flex items-center justify-center px-6 py-3.5 rounded-xl font-bold text-[16px] tracking-[-0.01em]">Create my receptionist</button>
+            </div>
+            <p class="vh-msg mt-3 text-[14px] text-[#55565B]" role="status">Free to try. No card needed. <a href="Pages/signup.html" class="font-semibold text-[#111111] underline underline-offset-2">I don't have a website</a></p>
+          </form>
+        </div>
+        <div class="lg:col-span-5">
+          <div class="rounded-[28px] bg-[#111111] p-4 sm:p-5" aria-label="Example of a call Solana answered">
+            <div class="flex items-center justify-between px-2 pt-1 pb-4 text-white">
+              <div><div class="text-[15px] font-semibold">Solana is on a call</div><div class="text-[13px] text-white/60 mt-0.5">Example call, 7:42 PM</div></div>
+              <div class="flex items-center gap-[3px]" aria-hidden="true"><i class="vh-bar"></i><i class="vh-bar" style="animation-delay:-.7s"></i><i class="vh-bar" style="animation-delay:-.3s"></i><i class="vh-bar" style="animation-delay:-.9s"></i><i class="vh-bar" style="animation-delay:-.5s"></i></div>
+            </div>
+            <div class="rounded-[20px] bg-white p-5 sm:p-6 space-y-3 text-[15px] leading-[1.45]">
+              <div class="vh-in max-w-[86%] rounded-2xl rounded-tl-md bg-neutral-100 px-4 py-2.5 text-[#111111]" style="animation-delay:.2s">Hi, thanks for calling Bright Smile Dental. How can I help?</div>
+              <div class="vh-in ml-auto max-w-[86%] rounded-2xl rounded-tr-md bg-[#111111] px-4 py-2.5 text-white" style="animation-delay:1.1s">Can I get a cleaning on Thursday?</div>
+              <div class="vh-in max-w-[86%] rounded-2xl rounded-tl-md bg-neutral-100 px-4 py-2.5 text-[#111111]" style="animation-delay:2s">Sure. I have 10:30 AM or 2 PM on Thursday. Which is better?</div>
+              <div class="vh-in ml-auto max-w-[86%] rounded-2xl rounded-tr-md bg-[#111111] px-4 py-2.5 text-white" style="animation-delay:2.9s">2 works. It's Maria Lopez.</div>
+              <div class="vh-in flex items-center gap-3 rounded-2xl border border-neutral-200 px-4 py-3" style="animation-delay:3.9s">
+                <svg class="w-5 h-5 text-green-700 flex-shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6L9 17l-5-5"/></svg>
+                <div><div class="font-semibold text-[#111111]">Booked: Cleaning, Thu 2:00 PM</div><div class="text-[13.5px] text-[#55565B]">Maria Lopez, added to your calendar</div></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="bg-neutral-50">
+    <div class="max-w-[1400px] mx-auto px-6 lg:px-12 py-20 lg:py-24">
+      <h2 class="text-3xl sm:text-[42px] font-bold tracking-[-0.03em] leading-[1.1] text-[#111111] max-w-[640px]" style="text-wrap:balance">Ready for calls in three steps</h2>
+      <ol class="mt-12 grid grid-cols-1 md:grid-cols-3 gap-10 md:gap-8">
+        <li class="border-t-2 border-[#111111] pt-6"><span class="text-[15px] font-bold text-[#111111]">1</span><h3 class="mt-3 text-[21px] font-bold tracking-tight text-[#111111]">Paste your website</h3><p class="mt-2 text-[16px] leading-[1.6] text-[#55565B]">Solana reads your pages and learns your services, hours and common questions. You check it before it's saved.</p></li>
+        <li class="border-t-2 border-[#111111] pt-6"><span class="text-[15px] font-bold text-[#111111]">2</span><h3 class="mt-3 text-[21px] font-bold tracking-tight text-[#111111]">Talk to her for free</h3><p class="mt-2 text-[16px] leading-[1.6] text-[#55565B]">Try a call in your browser and hear how she answers for your business. Change anything you don't like.</p></li>
+        <li class="border-t-2 border-[#111111] pt-6"><span class="text-[15px] font-bold text-[#111111]">3</span><h3 class="mt-3 text-[21px] font-bold tracking-tight text-[#111111]">Get your number</h3><p class="mt-2 text-[16px] leading-[1.6] text-[#55565B]">Pick a local number and use it on its own, or forward your current line to it when you're busy or closed.</p></li>
+      </ol>
+    </div>
+  </section>
+
+  <section class="bg-white">
+    <div class="max-w-[1400px] mx-auto px-6 lg:px-12 py-20 lg:py-24 grid grid-cols-1 lg:grid-cols-12 gap-12">
+      <h2 class="lg:col-span-5 text-3xl sm:text-[42px] font-bold tracking-[-0.03em] leading-[1.1] text-[#111111]" style="text-wrap:balance">What happens on every call</h2>
+      <dl class="lg:col-span-7 divide-y divide-neutral-200">
+        <div class="pb-6"><dt class="text-[18px] font-bold text-[#111111]">Questions get answered</dt><dd class="mt-1 text-[16px] leading-[1.6] text-[#55565B]">Hours, services, location, whatever you've told her. If she doesn't know, she says so and takes a message.</dd></div>
+        <div class="py-6"><dt class="text-[18px] font-bold text-[#111111]">Appointments go on your calendar</dt><dd class="mt-1 text-[16px] leading-[1.6] text-[#55565B]">She only offers times you're open and free, and repeats the booking back before she saves it.</dd></div>
+        <div class="py-6"><dt class="text-[18px] font-bold text-[#111111]">You get a summary</dt><dd class="mt-1 text-[16px] leading-[1.6] text-[#55565B]">An alert on your device says who called and what they needed. The full conversation is in your call history.</dd></div>
+        <div class="pt-6"><dt class="text-[18px] font-bold text-[#111111]">You choose what happens after hours</dt><dd class="mt-1 text-[16px] leading-[1.6] text-[#55565B]">Take messages, book for later, forward to your phone, or play a closed message.</dd></div>
+      </dl>
+    </div>
+  </section>
+
+  <section class="bg-[#111111]">
+    <div class="max-w-[1400px] mx-auto px-6 lg:px-12 py-20 lg:py-24 grid grid-cols-1 lg:grid-cols-12 gap-10 items-end">
+      <div class="lg:col-span-6"><h2 class="text-3xl sm:text-[42px] font-bold tracking-[-0.03em] leading-[1.1] text-white" style="text-wrap:balance">Hear her answer for your business</h2><p class="mt-4 text-[17px] text-white/70">Plans start at $14.99 a month. <a href="Pages/pricing.html" class="font-semibold text-white underline underline-offset-2">See pricing</a></p></div>
+      <form class="vh-site lg:col-span-6" novalidate>
+        <div class="flex flex-col sm:flex-row gap-2 rounded-2xl bg-white p-2">
+          <label for="vh-url2" class="sr-only">Your business website</label>
+          <input id="vh-url2" name="site" type="text" inputmode="url" autocomplete="url" autocapitalize="off" spellcheck="false" placeholder="yourbusiness.com" class="flex-1 min-w-0 bg-transparent px-4 py-3 text-[17px] text-[#111111] placeholder-neutral-500 focus:outline-none">
+          <button type="submit" class="btn-primary inline-flex items-center justify-center px-6 py-3.5 rounded-xl font-bold text-[16px]">Create my receptionist</button>
+        </div>
+        <p class="vh-msg mt-3 text-[14px] text-white/70" role="status"></p>
+      </form>
+    </div>
+  </section>
+  <script>
+    document.querySelectorAll('.vh-site').forEach(function (f) {
+      f.addEventListener('submit', function (e) {
+        e.preventDefault();
+        var v = f.elements.site.value.trim(), host = '';
+        try { host = new URL(/^https?:/i.test(v) ? v : 'https://' + v).hostname; } catch (err) {}
+        if (!/\.[a-z]{2,}$/i.test(host)) { f.querySelector('.vh-msg').textContent = 'Enter your website, for example acmedental.com.'; f.elements.site.focus(); return; }
+        try { localStorage.setItem('vc_site', v); } catch (err) {}
+        window.location.href = 'Pages/signup.html';
+      });
+    });
+  </script>
+</main>
+"""
+
+_prev_rp_home = render_page
+def render_page(path, builder):
+    html = _prev_rp_home(path, builder)
+    if path == "index.html":
+        a, b = html.find("<main"), html.find("</main>")
+        if a != -1 and b != -1:
+            html = html[:a] + _HOME_MAIN + html[b + len("</main>"):]
+    return _re_auth.sub(r"Answer every call, 24/7, with Solana.{1,9}the AI\s+receptionist\s+built\s+directly\s+into\s+your\s+business\s+phone\s+system[.]",
+                        "Solana answers your calls 24/7, books appointments and takes messages.", html)
 
 
 if __name__ == "__main__":

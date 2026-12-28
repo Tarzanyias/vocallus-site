@@ -1416,8 +1416,10 @@
         pill.textContent = connected ? 'Connected' : 'Not connected';
         pill.className = 'text-[11px] font-semibold uppercase tracking-wider px-2.5 py-1 rounded-full ' + (connected ? 'bg-green-50 text-green-700' : 'bg-gray-100 text-gray-600');
         const note = $('vp-note');
-        const msg = plan === 'max' ? 'Your Max plan includes AI, so no key is needed. Add one only if you want to use your own.'
-                  : plan === 'pro' ? '' : 'You can test for free now. Your key is used for phone calls once you are on Pro.';
+        const msg = plan === 'max' ? 'Your Max plan includes AI, so no key is needed.'
+                  : hasSaved ? (plan === 'pro' ? '' : 'Your tests now use this key. Phone calls start when you are on Pro.')
+                  : selected === 'openai' ? 'Save an OpenAI key to use ChatGPT. Until then, tests use Google Gemini for free.'
+                  : plan === 'pro' ? 'Save a key so Solana can answer your calls.' : 'Test for free now, no key needed. Tests use Google Gemini.';
         note.textContent = msg; note.classList.toggle('hidden', !msg);
       }
       render();
@@ -1844,9 +1846,20 @@
     veil.innerHTML =
       '<div id="vo-card" class="bg-white rounded-3xl w-full max-w-[560px] max-h-[92vh] overflow-y-auto p-7" style="transform:translateY(12px) scale(.98);transition:transform .28s cubic-bezier(.16,1,.3,1);box-shadow:0 24px 60px rgba(0,0,0,.2)">' +
         '<div class="text-[12px] font-semibold uppercase tracking-wide text-gray-400">Quick setup</div>' +
-        '<h2 class="text-[22px] font-semibold text-gray-900 mt-1">Tell Solana about your business</h2>' +
-        '<p class="text-[14px] text-gray-500 mt-1.5">She uses this to answer questions and book the right amount of time. You can change it any time on the Solana page.</p>' +
+        '<h2 id="vo-title" class="text-[22px] font-semibold text-gray-900 mt-1"></h2>' +
+        '<p id="vo-sub" class="text-[14px] text-gray-500 mt-1.5"></p>' +
         '<div id="vo-reason" class="text-[13px] font-semibold text-gray-900 bg-gray-50 border border-gray-200 rounded-xl px-3.5 py-2.5" style="max-height:0;opacity:0;overflow:hidden;margin-top:0;padding-top:0;padding-bottom:0;transition:all .25s ease"></div>' +
+        '<form id="vo-site" class="mt-5" style="display:none">' +
+          '<label for="vo-url" class="block text-[13px] font-semibold text-gray-700 mb-1.5">Your website</label>' +
+          '<input id="vo-url" type="text" inputmode="url" autocomplete="url" autocapitalize="off" spellcheck="false" class="' + fld + '" placeholder="acmedental.com">' +
+          '<div id="vo-step" role="status" class="flex items-center gap-2 text-[13px] text-gray-600 mt-3" style="min-height:20px"></div>' +
+          '<div class="flex items-center justify-between gap-2 mt-4 flex-wrap">' +
+            '<button id="vo-manual" type="button" class="px-3 py-2.5 -ml-3 rounded-xl text-[13.5px] font-semibold text-gray-600 hover:bg-gray-100 transition-colors">No website? Fill it in myself</button>' +
+            '<button id="vo-build" type="submit" class="btn-primary min-w-[190px] px-5 py-2.5 rounded-xl text-[14px] font-semibold">Create my receptionist</button>' +
+          '</div>' +
+        '</form>' +
+        '<div id="vo-form">' +
+        '<div id="vo-found" class="mt-5 rounded-xl border border-gray-200 bg-gray-50 px-3.5 py-3 text-[13px] text-gray-700" style="display:none"></div>' +
         '<label class="block text-[13px] font-semibold text-gray-700 mt-5 mb-1.5">Business name</label>' +
         '<input id="vo-name" class="' + fld + '" placeholder="Acme Dental">' +
         '<label class="block text-[13px] font-semibold text-gray-700 mt-4 mb-1.5">What you do</label>' +
@@ -1859,10 +1872,18 @@
         '<div id="vo-svcs"></div>' +
         '<button id="vo-add" type="button" class="inline-flex items-center gap-1.5 text-[13.5px] font-semibold text-gray-900 px-3 py-2 rounded-lg hover:bg-gray-100 transition-colors">' +
           '<svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>Add appointment type</button>' +
+        '<div id="vo-extra" style="display:none" class="mt-5 space-y-3">' +
+          '<label id="vo-hrow" class="flex items-start gap-2.5 text-[13.5px] text-gray-800 cursor-pointer"><input id="vo-usehrs" type="checkbox" checked class="mt-0.5 w-4 h-4 accent-black">' +
+            '<span><span class="font-semibold">Use these hours</span><br><span id="vo-hrs" class="text-gray-500"></span></span></label>' +
+          '<label class="flex items-start gap-2.5 text-[13.5px] text-gray-800 cursor-pointer"><input id="vo-usepr" type="checkbox" checked class="mt-0.5 w-4 h-4 accent-black">' +
+            '<span><span class="font-semibold">Update what Solana knows and says</span><br><span class="text-gray-500">Replaces her current instructions with the ones below.</span></span></label>' +
+          '<textarea id="vo-prompt" rows="7" aria-label="Instructions for Solana" class="' + fld + ' text-[13px] leading-[1.55]" style="resize:vertical"></textarea>' +
+        '</div>' +
         '<div id="vo-err" class="hidden text-[13px] text-red-600 mt-2"></div>' +
         '<div class="flex items-center justify-end gap-2 mt-6">' +
           '<button id="vo-skip" class="px-4 py-2.5 rounded-xl text-[14px] font-semibold text-gray-600 hover:bg-gray-100 transition-colors">Skip for now</button>' +
           '<button id="vo-save" class="btn-primary min-w-[110px] px-5 py-2.5 rounded-xl text-[14px] font-semibold">Save</button>' +
+        '</div>' +
         '</div>' +
       '</div>';
     document.body.appendChild(veil);
@@ -1890,7 +1911,78 @@
     }
     $('vo-add').onclick = () => { const r = addRow('', Number(data.appointmentLength) || 30, true); setTimeout(() => r.querySelector('input').focus(), 60); };
 
+    // ---------- website -> filled in by AI, the owner checks it ----------
+    let gen = null, building = 0, auth = null;
+    const TEXT = {
+      site: ['Set Solana up from your website', 'Paste your website. She reads it and fills in your services, hours and answers. You check everything before it is saved.'],
+      form: ['Tell Solana about your business', 'She uses this to answer questions and book the right amount of time. You can change it any time on the Solana page.'],
+      check: ['Check what Solana learned', 'Fix anything that is wrong, then save.']
+    };
+    const pending = () => { try { return localStorage.getItem('vc_site') || ''; } catch (e) { return ''; } };
+    function stage(name) {
+      $('vo-title').textContent = TEXT[name][0]; $('vo-sub').textContent = TEXT[name][1];
+      $('vo-site').style.display = name === 'site' ? '' : 'none';
+      $('vo-form').style.display = name === 'site' ? 'none' : '';
+      $('vo-found').style.display = $('vo-extra').style.display = name === 'check' ? '' : 'none';
+      card.scrollTop = 0;
+    }
+    function hoursText(h) {
+      const D = ['mon', 'tue', 'wed', 'thu', 'fri', 'sat', 'sun'], N = { mon: 'Mon', tue: 'Tue', wed: 'Wed', thu: 'Thu', fri: 'Fri', sat: 'Sat', sun: 'Sun' };
+      const t12 = (t) => { let [a, b] = t.split(':').map(Number); const ap = a >= 12 ? 'PM' : 'AM'; a = a % 12 || 12; return a + (b ? ':' + String(b).padStart(2, '0') : '') + ' ' + ap; };
+      const val = (d) => h[d].closed ? 'Closed' : t12(h[d].open) + ' to ' + t12(h[d].close);
+      const out = [];
+      for (let i = 0; i < 7;) { let j = i; while (j < 6 && val(D[j + 1]) === val(D[i])) j++; out.push(N[D[i]] + (j > i ? '–' + N[D[j]] : '') + ': ' + val(D[i])); i = j + 1; }
+      return out.join(', ');
+    }
+    const SPIN2 = '<svg class="vc-spin w-4 h-4 flex-shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><path d="M21 12a9 9 0 1 1-9-9" stroke-linecap="round"/></svg>';
+    function step(msg, bad) {
+      const el = $('vo-step');
+      el.className = 'flex items-center gap-2 text-[13px] mt-3 ' + (bad ? 'text-red-600' : 'text-gray-600');
+      el.innerHTML = (msg && !bad ? SPIN2 : '') + '<span></span>'; el.lastChild.textContent = msg || '';
+    }
+    async function build() {
+      const url = $('vo-url').value.trim(), btn = $('vo-build');
+      if (!url) { step('Paste your website first, for example acmedental.com.', true); $('vo-url').focus(); return; }
+      if (!auth || !auth.currentUser) { step('Please sign in again.', true); return; }
+      const run = ++building;
+      btn.disabled = true; btn.textContent = 'Working…';
+      const say = ['Reading your website', 'Finding your services and hours', 'Writing what Solana should say', 'Almost done'];
+      let i = 0; step(say[0]);
+      const t = setInterval(() => { if (i < say.length - 1) step(say[++i]); }, 3500);
+      try {
+        const tok = await auth.currentUser.getIdToken();
+        const res = await fetch("https://site--vocallus-bridge--y2bwrgfqb8qs.code.run/api/setup/website", {
+          method: 'POST', headers: { 'Authorization': 'Bearer ' + tok, 'Content-Type': 'application/json' }, body: JSON.stringify({ url }) });
+        const j = await res.json().catch(() => ({}));
+        if (!res.ok) throw new Error(j.error || 'Something went wrong. Try again, or fill it in yourself.');
+        if (run !== building) return;
+        gen = j;
+        try { localStorage.removeItem('vc_site'); } catch (e) {}
+        $('vo-name').value = j.company || data.company || '';
+        $('vo-about').value = j.businessDescription || '';
+        list.innerHTML = '';
+        (j.services && j.services.length ? j.services : [{ name: '', minutes: 30 }]).forEach(s => addRow(s.name, s.minutes, false));
+        let host = url; try { host = new URL(j.website).hostname.replace(/^www[.]/, ''); } catch (e) {}
+        $('vo-found').textContent = 'Read ' + j.pages + (j.pages === 1 ? ' page' : ' pages') + ' on ' + host + '. The appointment lengths are guesses, so check those.' + (j.hours ? '' : ' We could not find your hours. Set them on the Calendar page.');
+        $('vo-hrow').style.display = j.hours ? '' : 'none';
+        $('vo-hrs').textContent = j.hours ? hoursText(j.hours) : '';
+        $('vo-usehrs').checked = !!j.hours; $('vo-usepr').checked = true;
+        $('vo-prompt').value = j.systemPrompt || '';
+        step(''); stage('check');
+      } catch (e) {
+        if (run === building) step(e.message === 'Failed to fetch' ? 'Could not reach Vocallus. Check your internet and try again.' : e.message, true);
+      } finally { clearInterval(t); if (run === building) { btn.disabled = false; btn.textContent = 'Create my receptionist'; } }
+    }
+    $('vo-site').addEventListener('submit', (e) => { e.preventDefault(); build(); });
+    $('vo-manual').onclick = () => { building++; step(''); $('vo-build').disabled = false; $('vo-build').textContent = 'Create my receptionist'; try { localStorage.removeItem('vc_site'); } catch (e) {} stage('form'); };
+
     function open(reason, required) {
+      const site = pending();
+      gen = null; building++; step('');
+      $('vo-build').disabled = false; $('vo-build').textContent = 'Create my receptionist';
+      $('vo-url').value = site || data.website || '';
+      stage(reason === 'site' || site || blank(data) ? 'site' : 'form');
+      if (site && auth && auth.currentUser) setTimeout(build, 500);
       mustFill = !!required;
       $('vo-skip').textContent = mustFill ? 'Not now' : 'Skip for now';
       if (mustFill) reason = 'testRequired';
@@ -1913,6 +2005,8 @@
       return new Promise((res) => { resolver = res; });
     }
     function close(result) {
+      building++;
+      try { localStorage.removeItem('vc_site'); } catch (e) {}
       veil.style.opacity = '0'; veil.style.pointerEvents = 'none';
       card.style.transform = 'translateY(12px) scale(.98)';
       setTimeout(done, 220);
@@ -1934,8 +2028,20 @@
       try {
         const upd = { businessDescription: about, services };
         if (name) upd.company = name;
+        if (gen) {
+          if (gen.website) fs.setDoc(fs.doc(db, 'users', uid), { website: gen.website }, { merge: true }).catch(() => {});
+          if (gen.hours && $('vo-usehrs').checked) {
+            upd.hours = gen.hours;
+            const tz = Intl.DateTimeFormat().resolvedOptions().timeZone;
+            if (!data.timezone && ['America/New_York', 'America/Chicago', 'America/Denver', 'America/Phoenix', 'America/Los_Angeles', 'America/Anchorage', 'Pacific/Honolulu'].indexOf(tz) !== -1) upd.timezone = tz;
+          }
+          const pr = $('vo-prompt').value.trim();
+          if (pr && $('vo-usepr').checked) upd.systemPrompt = pr;
+        }
         await fs.setDoc(fs.doc(db, 'users', uid), upd, { merge: true });
         data = Object.assign({}, data, upd);
+        const box = $('system-prompt');                    // Solana page: show the new instructions right away
+        if (box && upd.systemPrompt) { box.value = upd.systemPrompt; box.dispatchEvent(new Event('input', { bubbles: true })); }
         close(true);
       } catch (e) { btn.disabled = false; btn.textContent = 'Save'; err.textContent = 'Could not save: ' + e.message; err.classList.remove('hidden'); }
     };
@@ -1969,6 +2075,12 @@
           '<div id="vo-chips" class="flex flex-wrap gap-1.5"></div>';
         (about.parentElement || about).appendChild(box);
         $('vo-edit').onclick = () => open();
+        const im = document.createElement('button');
+        im.type = 'button'; im.id = 'vo-import';
+        im.className = 'mb-4 w-full inline-flex items-center justify-center gap-2 rounded-xl border border-gray-200 bg-white px-4 py-2.5 text-[13.5px] font-semibold text-gray-900 hover:border-gray-900 transition-colors';
+        im.innerHTML = '<svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"/></svg>Fill in from my website';
+        im.onclick = () => open('site');
+        about.parentElement.insertBefore(im, about.parentElement.firstChild);
       }
       const svcs = Array.isArray(data.services) ? data.services : [];
       $('vo-chips').innerHTML = svcs.length
@@ -1992,7 +2104,8 @@
       const { getAuth, onAuthStateChanged } = await import("https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js");
       fs = await import("https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js");
       db = fs.getFirestore(app);
-      onAuthStateChanged(getAuth(app), (user) => {
+      auth = getAuth(app);
+      onAuthStateChanged(auth, (user) => {
         if (!user) return done();
         uid = user.uid;
         let asked = false;
@@ -2003,7 +2116,7 @@
           if (snap.metadata.fromCache) return;
           if (asked || !AUTO) return;
           asked = true;
-          if (skipped || String(data.businessDescription || '').trim()) return done();
+          if (!pending() && (skipped || String(data.businessDescription || '').trim())) return done();
           open();
         }, () => done());
       });
