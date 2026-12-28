@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Page not found | Vocallus</title>
+<link rel="icon" href="/favicon.ico" sizes="48x48">
+<link rel="icon" type="image/png" sizes="192x192" href="/Images/icon-192.png">
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@500;600;700&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;min-height:100dvh;display:flex;flex-direction:column;background:#fff;color:#111;font:500 17px/1.55 "Plus Jakarta Sans",system-ui,sans-serif;-webkit-font-smoothing:antialiased}
+a{color:inherit}
+a:focus-visible{outline:3px solid #9ab8ff;outline-offset:3px;border-radius:10px}
+header{padding:22px clamp(20px,5vw,64px)}
+.logo{display:inline-flex;align-items:center;gap:10px;font-size:23px;font-weight:700;letter-spacing:-.03em;text-decoration:none}
+.logo img{width:34px;height:34px}
+main{flex:1;display:grid;grid-template-columns:7fr 5fr;gap:64px;align-items:center;max-width:1240px;width:100%;margin:0 auto;padding:32px clamp(20px,5vw,64px) 96px}
+h1{font-size:clamp(38px,5.6vw,66px);line-height:1.05;letter-spacing:-.04em;margin:0;text-wrap:balance}
+p{color:#55565b;margin:22px 0 32px;max-width:460px;font-size:18px}
+.acts{display:flex;flex-wrap:wrap;gap:12px}
+.b{display:inline-flex;padding:14px 24px;border-radius:12px;font-weight:700;font-size:16px;text-decoration:none;border:1px solid #d8d8db}
+.b:hover{border-color:#111}
+.k{background:#111;color:#fff;border-color:#111}.k:hover{background:#2c2c2e}
+.call{background:#111;border-radius:28px;padding:18px}
+.call div{padding:4px 8px 16px;color:#fff;font-weight:600;font-size:15px}
+.call div span{display:block;color:#a9a9ae;font-size:13.5px;font-weight:500}
+.call ul{list-style:none;margin:0;padding:22px;background:#fff;border-radius:20px;display:grid;gap:12px;font-size:15px;line-height:1.45}
+.call li{max-width:86%;padding:10px 16px;border-radius:16px 16px 16px 5px;background:#f2f2f3}
+.call li.me{justify-self:end;background:#111;color:#fff;border-radius:16px 16px 5px 16px}
+@media(max-width:860px){main{grid-template-columns:1fr;gap:44px;align-items:start;padding-top:24px}}
+</style>
+</head>
+<body>
+<header><a class="logo" href="/"><img src="/Images/icon-192.png" alt="">Vocallus</a></header>
+<main>
+  <div>
+    <h1>This page isn't here</h1>
+    <p>The link may be old, or the address has a typo. Error 404.</p>
+    <div class="acts"><a class="b k" href="/">Go to the homepage</a><a class="b" href="/Pages/dashboard.html">Open my dashboard</a></div>
+  </div>
+  <div class="call" aria-hidden="true">
+    <div>Solana is on a call<span>With you, just now</span></div>
+    <ul><li class="me">Hi, I'm looking for a page.</li><li>I checked twice and couldn't find that one. Want me to take you back to the homepage?</li><li class="me">Yes please.</li></ul>
+  </div>
+</main>
+</body>
+</html>

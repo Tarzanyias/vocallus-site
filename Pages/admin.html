@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Owner dashboard | Vocallus</title>
+<link rel="icon" href="/favicon.ico" sizes="48x48">
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--ink:#111;--mute:#5a5b61;--line:#e4e4e6;--bg:#f5f5f6;--ok:#15803d;--bad:#c81e1e}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:500 15px/1.5 "Plus Jakarta Sans",system-ui,sans-serif;-webkit-font-smoothing:antialiased}
+main{max-width:1120px;margin:0 auto;padding:36px 20px 72px}
+a{color:inherit;text-underline-offset:3px}
+button{font:inherit;font-weight:600;cursor:pointer;border-radius:10px;padding:9px 16px;border:1px solid var(--line);background:#fff;color:var(--ink)}
+button.k{background:var(--ink);color:#fff;border-color:var(--ink);padding:12px 22px}
+button:focus-visible,a:focus-visible{outline:3px solid #9ab8ff;outline-offset:2px}
+button:disabled{opacity:.55;cursor:default}
+header{display:flex;justify-content:space-between;align-items:flex-start;gap:20px;flex-wrap:wrap}
+h1{font-size:clamp(28px,4.4vw,42px);line-height:1.1;letter-spacing:-.03em;margin:0;font-weight:700;text-wrap:balance}
+#when{color:var(--mute);margin:8px 0 0}
+.acts{display:flex;gap:8px}
+h2{font-size:19px;letter-spacing:-.01em;margin:44px 0 14px}
+.panel{background:#fff;border:1px solid var(--line);border-radius:16px}
+.money{display:grid;grid-template-columns:repeat(4,1fr)}
+.money>div{padding:22px;border-left:1px solid var(--line)}
+.money>div:first-child{border-left:0}
+.money b{display:block;font-size:30px;letter-spacing:-.03em;line-height:1.15;margin:4px 0 6px;font-variant-numeric:tabular-nums}
+.money span,.sub{color:var(--mute);font-size:13.5px}
+.low b{color:var(--bad)}
+.svc{display:grid;grid-template-columns:18px 190px 1fr auto;gap:12px;align-items:center;padding:14px 20px;border-top:1px solid var(--line)}
+.svc:first-child{border-top:0}
+.svc strong{font-weight:600}.svc .n{color:var(--mute)}.svc.bad .n{color:var(--bad)}
+.svc svg{width:18px;height:18px}
+.plans{display:flex;gap:28px;flex-wrap:wrap;margin:0 0 14px;padding:0;list-style:none;color:var(--mute)}
+.plans b{color:var(--ink);font-size:17px;margin-right:4px;font-variant-numeric:tabular-nums}
+.wrap{overflow-x:auto}
+table{border-collapse:collapse;width:100%;min-width:760px}
+th{text-align:left;font-size:13px;font-weight:600;color:var(--mute);padding:12px 20px;white-space:nowrap}
+td{padding:13px 20px;border-top:1px solid var(--line);vertical-align:top}
+td .sub{display:block}
+.tag{display:inline-block;font-size:13px;font-weight:600;border-radius:7px;padding:2px 9px;border:1px solid var(--line);white-space:nowrap}
+.tag.pro{background:var(--ink);color:#fff;border-color:var(--ink)}.tag.max{background:#1d4ed8;color:#fff;border-color:#1d4ed8}
+.num{white-space:nowrap;font-variant-numeric:tabular-nums}
+#msg{margin-top:26px;padding:26px;max-width:560px}
+#msg p{margin:0 0 18px}
+.warn{color:var(--bad)}
+[hidden]{display:none!important}
+@media(max-width:820px){.money{grid-template-columns:1fr 1fr}.money>div:nth-child(3){border-left:0}.money>div:nth-child(n+3){border-top:1px solid var(--line)}}
+@media(max-width:600px){main{padding-top:24px}.svc{grid-template-columns:18px 1fr auto}.svc .n{grid-column:2/3;grid-row:2;margin-top:-8px}.svc>:last-child{grid-column:3;grid-row:1}.money b{font-size:25px}.money>div{padding:16px}}
+</style>
+</head>
+<body>
+<main>
+  <header>
+    <div><h1 id="head">Owner dashboard</h1><p id="when" role="status">Checking your sign-in</p></div>
+    <div class="acts" id="acts" hidden><button id="ref">Refresh</button><button id="out">Sign out</button></div>
+  </header>
+  <div id="msg" class="panel" hidden><p id="mt"></p><button class="k" id="in">Sign in with Google</button></div>
+  <div id="body" hidden>
+    <h2>Money</h2><div class="panel money" id="money"></div>
+    <h2>Is everything online?</h2><div class="panel" id="svc"></div>
+    <h2>Customers</h2><ul class="plans" id="plans"></ul><div class="panel wrap" id="cust"></div>
+    <h2>Phone numbers</h2><div class="panel" id="nums"></div>
+  </div>
+</main>
+<script type="module">
+const API = 'https://site--vocallus-bridge--y2bwrgfqb8qs.code.run';
+const $ = (i) => document.getElementById(i);
+const esc = (s) => String(s == null ? '' : s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const usd = (n) => n == null ? 'Unknown' : n.toLocaleString('en-US', { style: 'currency', currency: 'USD' });
+const tel = (p) => { const d = String(p || '').replace(/\D/g, '').replace(/^1(?=\d{10}$)/, ''); return d.length === 10 ? '(' + d.slice(0, 3) + ') ' + d.slice(3, 6) + '-' + d.slice(6) : p; };
+const YES = '<svg viewBox="0 0 24 24" fill="none" stroke="#15803d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" role="img" aria-label="Online"><path d="M20 6L9 17l-5-5"/></svg>';
+const NO = '<svg viewBox="0 0 24 24" fill="none" stroke="#c81e1e" stroke-width="3" stroke-linecap="round" role="img" aria-label="Problem"><path d="M18 6L6 18M6 6l12 12"/></svg>';
+let user = null, au = null, A = null, last = 0, busy = false;
+
+function drawServices(list) {
+  $('svc').innerHTML = list.map(s => '<div class="svc' + (s.ok ? '' : ' bad') + '">' + (s.ok ? YES : NO) + '<strong>' + esc(s.name) + '</strong><span class="n">' + esc(s.note) + '</span><a href="' + esc(s.link) + '" target="_blank" rel="noopener">Open</a></div>').join('');
+}
+function draw(d) {
+  const bad = d.services.filter(s => !s.ok), low = d.money.twilio != null && d.money.twilio < 5;
+  const n = bad.length + (low ? 1 : 0);
+  $('head').textContent = n === 0 ? 'Everything is online' : n === 1 ? (bad[0] ? 'Problem: ' + bad[0].name : 'Twilio money is low') : n + ' things need attention';
+  document.title = (n ? '(' + n + ') ' : '') + 'Owner dashboard | Vocallus';
+  $('when').textContent = 'Checked at ' + new Date(d.at).toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' }) + '. Updates every minute.';
+  const m = d.money, pend = m.stripePending;
+  $('money').innerHTML =
+    '<div class="' + (low ? 'low' : '') + '">Twilio left<b>' + usd(m.twilio) + '</b><span>' + (m.twilioMinutes == null ? 'Could not read it.' : low ? 'Low. Add money so calls keep working.' : 'About ' + m.twilioMinutes.toLocaleString() + ' call minutes') + '</span></div>' +
+    '<div>Google AI credit<b><a href="https://aistudio.google.com/billing" target="_blank" rel="noopener">Check</a></b><span>Google only shows this in AI Studio.</span></div>' +
+    '<div>Coming in each month<b>' + usd(m.monthly) + '</b><span>From active subscriptions, before fees</span></div>' +
+    '<div>Stripe balance<b>' + usd(m.stripeAvailable) + '</b><span>' + (m.stripeAvailable == null ? esc(m.stripeNote) : pend ? usd(pend) + ' more on the way' : 'Ready to pay out') + '</span></div>';
+  drawServices(d.services);
+  $('plans').innerHTML = '<li><b>' + d.counts.pro + '</b>Pro</li><li><b>' + d.counts.max + '</b>Max</li><li><b>' + d.counts.free + '</b>Free</li><li><b>' + d.counts.total + '</b>signed up in total</li>';
+  $('cust').innerHTML = !d.customers.length ? '<p style="padding:6px 20px" class="sub">No one has signed up yet.</p>' :
+    '<table><thead><tr><th>Customer</th><th>Plan</th><th>Number</th><th>Minutes this month</th><th>Joined</th></tr></thead><tbody>' + d.customers.map(c =>
+      '<tr><td>' + esc(c.company || c.name || c.email || 'No name') + '<span class="sub">' + esc([c.company && c.name, c.email].filter(Boolean).filter(x => x !== (c.company || c.name || c.email)).join(', ')) + '</span></td>' +
+      '<td><span class="tag ' + (c.plan === 'none' ? '' : c.plan) + '">' + (c.plan === 'max' ? 'Max' : c.plan === 'pro' ? 'Pro' : 'Free') + '</span>' + (c.plan !== 'none' && c.paying === false ? '<span class="sub">Not paying in Stripe</span>' : '') + '</td>' +
+      '<td class="num">' + (c.phone ? esc(tel(c.phone)) : '<span class="sub">None</span>') + '</td>' +
+      '<td class="num">' + (c.minutes == null ? '<span class="sub">None</span>' : c.minutes + (c.limit ? ' of ' + c.limit.toLocaleString() : '')) + '</td>' +
+      '<td class="num">' + (c.joined ? new Date(c.joined).toLocaleDateString([], { month: 'short', day: 'numeric', year: 'numeric' }) : '<span class="sub">Unknown</span>') + '</td></tr>').join('') + '</tbody></table>';
+  $('nums').innerHTML = d.numbers.length ? d.numbers.map(x => '<div class="svc' + (x.ok ? '' : ' bad') + '">' + (x.ok ? YES : NO) + '<strong class="num">' + esc(tel(x.number)) + '</strong><span class="n">' +
+    (x.ok ? (x.owner ? 'Belongs to ' + esc(x.owner) : 'Not linked to any customer') : 'Calls go to the wrong server. Fix the address in Twilio.') + '</span><span></span></div>').join('') : '<p style="padding:6px 20px" class="sub">No numbers yet.</p>';
+  $('money').hidden = false; $('body').hidden = false; $('msg').hidden = true;
+  [...$('body').children].forEach(e => { e.hidden = false; });
+}
+async function down() {
+  let site = false; try { site = (await fetch('/', { cache: 'no-store' })).ok; } catch (e) {}
+  $('head').textContent = 'The phone server is offline'; $('when').textContent = 'Calls are not being answered right now. Trying again every minute.';
+  $('body').hidden = false; $('msg').hidden = true;
+  [...$('body').children].forEach((e, i) => { e.hidden = !(i === 2 || i === 3); });
+  drawServices([{ name: 'Website', ok: site, note: site ? 'vocallus.com is loading.' : 'Not loading.', link: 'https://app.netlify.com' },
+    { name: 'Phone server', ok: false, note: 'Not answering. Open Northflank and restart vocallus-bridge.', link: 'https://app.northflank.com' }]);
+}
+function ask(text, button) { $('body').hidden = true; $('msg').hidden = false; $('mt').textContent = text; $('in').textContent = button; }
+async function load() {
+  if (!user || busy) return;
+  busy = true; $('ref').disabled = true; $('ref').textContent = 'Checking';
+  try {
+    const tok = await user.getIdToken();
+    let r;
+    try { r = await fetch(API + '/api/admin/overview', { headers: { Authorization: 'Bearer ' + tok }, signal: AbortSignal.timeout(45000) }); } catch (e) { return await down(); }
+    const j = await r.json().catch(() => ({}));
+    if (r.status === 403) { $('head').textContent = 'Owner dashboard'; $('when').textContent = 'Signed in as ' + user.email; return ask('This account can\'t see the dashboard. Sign in with the Google account that owns Vocallus.', 'Use a different account'); }
+    if (r.status === 401) { $('when').textContent = ''; return ask('Please sign in again.', 'Sign in with Google'); }
+    if (!r.ok) return await down();
+    draw(j); last = Date.now();
+  } finally { busy = false; $('ref').disabled = false; $('ref').textContent = 'Refresh'; }
+}
+try {
+  const { initializeApp } = await import('https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js');
+  A = await import('https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js');
+  au = A.getAuth(initializeApp({ apiKey: "AIzaSyBqMft1lyqV3C1iD8V_X941fnQhHJXOOfU", authDomain: "vocallus.com", projectId: "vocallus-aa81e", appId: "1:997486177218:web:7c4741dbd450549140845b" }));
+  A.onAuthStateChanged(au, (u) => {
+    user = u; $('acts').hidden = !u;
+    if (u) { $('when').textContent = 'Checking everything'; load(); }
+    else { $('head').textContent = 'Owner dashboard'; $('when').textContent = ''; ask('Sign in with your Google account to see what is online, how much money is left and who your customers are.', 'Sign in with Google'); }
+  });
+  $('in').onclick = async () => {
+    const p = new A.GoogleAuthProvider(); p.setCustomParameters({ prompt: 'select_account' });
+    try { await A.signInWithPopup(au, p); } catch (e) { if (!/popup-closed|cancelled/.test(e.code || '')) $('mt').textContent = 'Could not sign in: ' + e.message; }
+  };
+  $('out').onclick = () => A.signOut(au);
+  $('ref').onclick = load;
+  setInterval(() => { if (!document.hidden) load(); }, 60000);
+  document.addEventListener('visibilitychange', () => { if (!document.hidden && Date.now() - last > 60000) load(); });
+} catch (e) { $('when').textContent = 'Could not load the sign-in. Check your internet and refresh.'; }
+</script>
+</body>
+</html>

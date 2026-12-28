@@ -203,6 +203,10 @@
   </style>
 
 
+  <style>html.vo-mask body > *:not(#vo-veil) { visibility: hidden !important; } html.vo-mask, html.vo-mask body { background: #fff !important; }</style>
+  <script>/* VO_MASK_MARKER */ try { if (!localStorage.getItem('vc_setup_ok')) { document.documentElement.classList.add('vo-mask'); setTimeout(function () { if (!document.documentElement.classList.contains('vo-open')) document.documentElement.classList.remove('vo-mask'); }, 7000); } } catch (e) {}</script>
+
+
   <style>
     /* VF_PAGEFX */
     /* Chrome/Edge: keep the old page on screen until the new one is ready (no white flash), sidebar never blinks */
@@ -1792,6 +1796,7 @@
         err.classList.add('hidden');
         try {
           const tok = await auth.currentUser.getIdToken();
+          window.vcGone = true;                     // setup + alerts ignore the disappearing account
           const r = await fetch(BRIDGE + '/api/account/delete', {
             method: 'POST',
             headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + tok },
@@ -1800,11 +1805,12 @@
           const j = await r.json().catch(() => ({}));
           if (!r.ok) throw new Error(j.error || ('Something went wrong (' + r.status + ').'));
           try { await signOutFn(); } catch (e) {}
-          try { ['vocallus_user', 'vocallus_agent', 'va_token'].forEach(k => localStorage.removeItem(k)); } catch (e) {}
+          try { ['vocallus_user', 'vocallus_agent', 'va_token', 'vc_setup_ok'].forEach(k => localStorage.removeItem(k)); } catch (e) {}
           document.body.style.transition = 'opacity .25s ease'; document.body.style.opacity = '0';
           setTimeout(() => { location.href = '../index.html'; }, 260);
         } catch (e) {
           busy = false;
+          window.vcGone = false;
           err.textContent = e.message === 'Failed to fetch' ? "Couldn't reach Vocallus. Try again in a moment." : e.message;
           err.classList.remove('hidden');
           go.textContent = 'Delete forever'; go.disabled = false; go.style.opacity = '1';
@@ -1899,6 +1905,18 @@
     .vo-row { display: grid; grid-template-columns: minmax(0,1fr) 128px 36px; gap: 8px; align-items: center;
       max-height: 64px; opacity: 1; overflow: hidden; transition: max-height .24s ease, opacity .2s ease, margin .24s ease; margin-bottom: 8px; }
     .vo-row.vo-in { max-height: 0; opacity: 0; margin-bottom: 0; }
+    #vo-top, #vo-prog { display: none; }
+    #vo-veil.vo-full { background: #fff; overflow-y: auto; align-items: flex-start; padding: 0 20px 48px; transition: opacity .25s ease; }
+    #vo-veil.vo-full #vo-top { display: flex; position: absolute; top: 0; left: 0; right: 0; padding: 20px clamp(20px, 4vw, 44px); justify-content: space-between; align-items: center; }
+    #vo-veil.vo-full #vo-card { box-shadow: none !important; max-height: none; overflow: visible; padding: 0; margin: clamp(96px, 17vh, 170px) auto 0; max-width: 540px; border-radius: 0; }
+    #vo-veil.vo-full #vo-title { font-size: clamp(26px, 4vw, 34px); line-height: 1.15; letter-spacing: -.03em; margin-top: 18px; text-wrap: balance; }
+    #vo-veil.vo-full #vo-sub { font-size: 16px; margin-top: 10px; }
+    #vo-veil.vo-full #vo-prog { display: flex; align-items: center; gap: 12px; font-size: 13px; font-weight: 600; color: #5a5b61; }
+    #vo-veil.vo-full .vo-day { min-width: 48px; }
+    .vo-pt { flex: 1; height: 4px; border-radius: 4px; background: #e8e8ea; overflow: hidden; }
+    .vo-pt i { display: block; height: 100%; width: 0; background: #111; border-radius: 4px; transition: width .35s cubic-bezier(.16,1,.3,1); }
+    .vo-day { padding: 8px 10px; border-radius: 10px; border: 1px solid #d8d8db; font-size: 13.5px; font-weight: 600; color: #5a5b61; background: #fff; transition: background .15s, color .15s; }
+    .vo-day[aria-pressed="true"] { background: #111; border-color: #111; color: #fff; }
     .vo-chip { animation: voChip .25s ease both; }
     @keyframes voChip { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: none; } }
   </style>
@@ -1908,7 +1926,7 @@
     const $ = (id) => document.getElementById(id);
     const AUTO = !!$('panel-home');                      // dashboard: ask once by itself after sign-up
     if (AUTO) root.classList.add('vo-check');           // the alerts prompt waits until this is answered
-    const done = () => root.classList.remove('vo-check', 'vo-open');
+    const done = () => root.classList.remove('vo-check', 'vo-open', 'vo-mask');
     let skipped = false;
     try { skipped = sessionStorage.getItem('vo_skip') === '1'; } catch (e) {}
     const LENS = [10, 15, 20, 30, 45, 60, 75, 90, 120, 180, 240];
@@ -1926,11 +1944,14 @@
 
     // ---------- the popup ----------
     const veil = document.createElement('div');
+    veil.id = 'vo-veil';
     veil.className = 'fixed inset-0 z-[90] bg-black/40 flex items-center justify-center p-4';
     veil.style.cssText += ';opacity:0;pointer-events:none;transition:opacity .22s ease';
     veil.innerHTML =
+      '<div id="vo-top"><span class="inline-flex items-center gap-2 text-[19px] font-bold tracking-tight"><img src="/Images/icon-192.png" alt="" class="w-7 h-7">Vocallus</span>' +
+        '<button id="vo-logout" type="button" class="text-[14px] font-semibold text-gray-600 hover:text-black">Log out</button></div>' +
       '<div id="vo-card" class="bg-white rounded-3xl w-full max-w-[560px] max-h-[92vh] overflow-y-auto p-7" style="transform:translateY(12px) scale(.98);transition:transform .28s cubic-bezier(.16,1,.3,1);box-shadow:0 24px 60px rgba(0,0,0,.2)">' +
-        '<div class="text-[12px] font-semibold uppercase tracking-wide text-gray-400">Quick setup</div>' +
+        '<div id="vo-prog" role="progressbar" aria-valuemin="1" aria-label="Setup progress"><div class="vo-pt"><i></i></div><span></span></div>' +
         '<h2 id="vo-title" class="text-[22px] font-semibold text-gray-900 mt-1"></h2>' +
         '<p id="vo-sub" class="text-[14px] text-gray-500 mt-1.5"></p>' +
         '<div id="vo-reason" class="text-[13px] font-semibold text-gray-900 bg-gray-50 border border-gray-200 rounded-xl px-3.5 py-2.5" style="max-height:0;opacity:0;overflow:hidden;margin-top:0;padding-top:0;padding-bottom:0;transition:all .25s ease"></div>' +
@@ -1939,17 +1960,20 @@
           '<input id="vo-url" type="text" inputmode="url" autocomplete="url" autocapitalize="off" spellcheck="false" class="' + fld + '" placeholder="acmedental.com">' +
           '<div id="vo-step" role="status" class="flex items-center gap-2 text-[13px] text-gray-600 mt-3" style="min-height:20px"></div>' +
           '<div class="flex items-center justify-between gap-2 mt-4 flex-wrap">' +
-            '<button id="vo-manual" type="button" class="px-3 py-2.5 -ml-3 rounded-xl text-[13.5px] font-semibold text-gray-600 hover:bg-gray-100 transition-colors">No website? Fill it in myself</button>' +
+            '<button id="vo-manual" type="button" class="px-3 py-2.5 -ml-3 rounded-xl text-[13.5px] font-semibold text-gray-600 hover:bg-gray-100 transition-colors">I don\'t have a website</button>' +
             '<button id="vo-build" type="submit" class="btn-primary min-w-[190px] px-5 py-2.5 rounded-xl text-[14px] font-semibold">Create my receptionist</button>' +
           '</div>' +
         '</form>' +
         '<div id="vo-form">' +
+        '<div id="vo-biz">' +
         '<div id="vo-found" class="mt-5 rounded-xl border border-gray-200 bg-gray-50 px-3.5 py-3 text-[13px] text-gray-700" style="display:none"></div>' +
         '<label class="block text-[13px] font-semibold text-gray-700 mt-5 mb-1.5">Business name</label>' +
         '<input id="vo-name" class="' + fld + '" placeholder="Acme Dental">' +
         '<label class="block text-[13px] font-semibold text-gray-700 mt-4 mb-1.5">What you do</label>' +
         '<textarea id="vo-about" rows="3" maxlength="1500" class="' + fld + ' leading-[1.5]" style="resize:vertical" ' +
           'placeholder="Family dental clinic in Houston. Most insurance accepted."></textarea>' +
+        '</div>' +
+        '<div id="vo-book">' +
         '<div class="flex items-end justify-between mt-5 mb-2">' +
           '<div><div class="text-[13px] font-semibold text-gray-700">Appointment types</div>' +
           '<div class="text-[12.5px] text-gray-500">What can people book, and how long does each take?</div></div>' +
@@ -1957,19 +1981,33 @@
         '<div id="vo-svcs"></div>' +
         '<button id="vo-add" type="button" class="inline-flex items-center gap-1.5 text-[13.5px] font-semibold text-gray-900 px-3 py-2 rounded-lg hover:bg-gray-100 transition-colors">' +
           '<svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>Add appointment type</button>' +
-        '<div id="vo-extra" style="display:none" class="mt-5 space-y-3">' +
+        '<div id="vo-hred" style="display:none" class="mt-6">' +
+          '<div class="text-[13px] font-semibold text-gray-700">Open days</div>' +
+          '<div id="vo-days" class="flex flex-wrap gap-1.5 mt-2"></div>' +
+          '<div class="flex items-center gap-2 mt-3"><select id="vo-op" aria-label="Opens" class="' + fld + '"></select><span class="text-[13.5px] text-gray-500">to</span><select id="vo-cl" aria-label="Closes" class="' + fld + '"></select></div>' +
+          '<p class="text-[12.5px] text-gray-500 mt-2">Different hours on some days? Set them later on the Calendar page.</p>' +
+        '</div>' +
+        '<div id="vo-hbox" style="display:none" class="mt-5">' +
           '<label id="vo-hrow" class="flex items-start gap-2.5 text-[13.5px] text-gray-800 cursor-pointer"><input id="vo-usehrs" type="checkbox" checked class="mt-0.5 w-4 h-4 accent-black">' +
             '<span><span class="font-semibold">Use these hours</span><br><span id="vo-hrs" class="text-gray-500"></span></span></label>' +
-          '<label class="flex items-start gap-2.5 text-[13.5px] text-gray-800 cursor-pointer"><input id="vo-usepr" type="checkbox" checked class="mt-0.5 w-4 h-4 accent-black">' +
+        '</div>' +
+        '</div>' +
+        '<div id="vo-extra" style="display:none" class="mt-5 space-y-3">' +
+          '<label id="vo-prow" class="flex items-start gap-2.5 text-[13.5px] text-gray-800 cursor-pointer"><input id="vo-usepr" type="checkbox" checked class="mt-0.5 w-4 h-4 accent-black">' +
             '<span><span class="font-semibold">Update what Solana knows and says</span><br><span class="text-gray-500">Replaces her current instructions with the ones below.</span></span></label>' +
           '<textarea id="vo-prompt" rows="7" aria-label="Instructions for Solana" class="' + fld + ' text-[13px] leading-[1.55]" style="resize:vertical"></textarea>' +
         '</div>' +
         '<div id="vo-err" class="hidden text-[13px] text-red-600 mt-2"></div>' +
-        '<div class="flex items-center justify-end gap-2 mt-6">' +
+        '<div id="vo-wrow" style="display:none" class="flex items-center justify-between gap-2 mt-7">' +
+          '<button id="vo-back" type="button" class="px-4 py-2.5 -ml-4 rounded-xl text-[14px] font-semibold text-gray-600 hover:bg-gray-100 transition-colors">Back</button>' +
+          '<button id="vo-next" type="button" class="btn-primary min-w-[130px] px-5 py-2.5 rounded-xl text-[14px] font-semibold">Continue</button>' +
+        '</div>' +
+        '<div id="vo-prow2" class="flex items-center justify-end gap-2 mt-6">' +
           '<button id="vo-skip" class="px-4 py-2.5 rounded-xl text-[14px] font-semibold text-gray-600 hover:bg-gray-100 transition-colors">Skip for now</button>' +
           '<button id="vo-save" class="btn-primary min-w-[110px] px-5 py-2.5 rounded-xl text-[14px] font-semibold">Save</button>' +
         '</div>' +
         '</div>' +
+        '<div id="vo-wskipb" style="display:none" class="text-center mt-8"><button id="vo-wskip" type="button" class="px-4 py-2 rounded-xl text-[14px] font-semibold text-red-600 hover:bg-red-50 transition-colors">Skip</button></div>' +
       '</div>';
     document.body.appendChild(veil);
     const card = $('vo-card'), list = $('vo-svcs');
@@ -2008,8 +2046,119 @@
       $('vo-title').textContent = TEXT[name][0]; $('vo-sub').textContent = TEXT[name][1];
       $('vo-site').style.display = name === 'site' ? '' : 'none';
       $('vo-form').style.display = name === 'site' ? 'none' : '';
-      $('vo-found').style.display = $('vo-extra').style.display = name === 'check' ? '' : 'none';
+      $('vo-found').style.display = $('vo-extra').style.display = $('vo-hbox').style.display = name === 'check' ? '' : 'none';
+      $('vo-biz').style.display = $('vo-book').style.display = $('vo-prow').style.display = $('vo-prow2').style.display = '';
+      $('vo-hred').style.display = $('vo-wrow').style.display = $('vo-wskipb').style.display = 'none';
       card.scrollTop = 0;
+    }
+
+    // ---------- first time: full-screen steps (website, business, bookings, instructions) ----------
+    let wiz = null, days = ['mon', 'tue', 'wed', 'thu', 'fri'];
+    const WT = {
+      site: ['What is your website?', 'Solana reads it and sets herself up: your services, your hours and what to say on calls.'],
+      biz: ['Tell Solana about your business', 'She needs these two to answer your phone.'],
+      book: ['What can people book?', 'Solana only offers times when you are open.'],
+      say: ['What Solana will say', 'Written from your website. Change anything you like.']
+    };
+    const wsteps = () => gen ? ['site', 'biz', 'book', 'say'] : ['site', 'biz', 'book'];
+    function wgo(name) {
+      wiz = name;
+      const all = wsteps(), i = all.indexOf(name), on = (id, yes) => { $(id).style.display = yes ? '' : 'none'; };
+      $('vo-title').textContent = WT[name][0];
+      $('vo-sub').textContent = name === 'biz' && gen ? 'Here is what she found. Fix anything that is wrong.' : WT[name][1];
+      on('vo-site', name === 'site'); on('vo-form', name !== 'site'); on('vo-biz', name === 'biz'); on('vo-book', name === 'book'); on('vo-extra', name === 'say');
+      on('vo-found', name === 'biz' && gen); on('vo-hbox', !!(gen && gen.hours)); on('vo-hred', !(gen && gen.hours)); on('vo-prow', false);
+      on('vo-prow2', false); on('vo-wrow', true); on('vo-wskipb', name !== 'biz');           // the business step can't be skipped
+      $('vo-err').classList.add('hidden');
+      const bar = $('vo-prog');
+      bar.querySelector('i').style.width = Math.round((i + 1) / all.length * 100) + '%';
+      bar.querySelector('span').textContent = 'Step ' + (i + 1) + ' of ' + all.length;
+      bar.setAttribute('aria-valuenow', i + 1); bar.setAttribute('aria-valuemax', all.length);
+      const nx = $('vo-next'); nx.disabled = false; nx.textContent = i === all.length - 1 ? 'Finish' : 'Continue';
+      veil.scrollTop = 0;
+      const f = { site: 'vo-url', biz: 'vo-name' }[name];
+      if (f && !$(f).value) setTimeout(() => $(f).focus(), 60);
+    }
+    function drawDays() {
+      $('vo-days').innerHTML = [['mon', 'Mon'], ['tue', 'Tue'], ['wed', 'Wed'], ['thu', 'Thu'], ['fri', 'Fri'], ['sat', 'Sat'], ['sun', 'Sun']].map(d =>
+        '<button type="button" class="vo-day" data-d="' + d[0] + '" aria-pressed="' + (days.indexOf(d[0]) !== -1) + '">' + d[1] + '</button>').join('');
+    }
+    $('vo-days').addEventListener('click', (e) => {
+      const b = e.target.closest('.vo-day'); if (!b) return;
+      const d = b.dataset.d, on = days.indexOf(d) === -1;
+      days = on ? days.concat([d]) : days.filter(x => x !== d);
+      b.setAttribute('aria-pressed', on);
+    });
+    (() => {
+      let o = '';
+      for (let m = 300; m <= 1410; m += 30) {
+        const h = Math.floor(m / 60), v = String(h).padStart(2, '0') + ':' + String(m % 60).padStart(2, '0');
+        o += '<option value="' + v + '">' + (h % 12 || 12) + ':' + String(m % 60).padStart(2, '0') + (h < 12 ? ' AM' : ' PM') + '</option>';
+      }
+      $('vo-op').innerHTML = $('vo-cl').innerHTML = o; $('vo-op').value = '09:00'; $('vo-cl').value = '17:00'; drawDays();
+    })();
+    const rowsNow = () => [...list.querySelectorAll('.vo-row')].map(r => ({
+      name: r.querySelector('.vo-sname').value.trim(), minutes: Number(r.querySelector('.vo-len').value) || 30 })).filter(x => x.name);
+    function withZone(upd) {
+      const tz = Intl.DateTimeFormat().resolvedOptions().timeZone;
+      if (!data.timezone && ['America/New_York', 'America/Chicago', 'America/Denver', 'America/Phoenix', 'America/Los_Angeles', 'America/Anchorage', 'Pacific/Honolulu'].indexOf(tz) !== -1) upd.timezone = tz;
+      return upd;
+    }
+    function wfinish() {
+      try { localStorage.setItem('vc_setup_ok', '1'); } catch (e) {}
+      wiz = null; close(true);
+      setTimeout(() => { veil.classList.remove('vo-full'); }, 260);
+    }
+    function wskip() {
+      if (wiz === 'site') { building++; $('vo-build').disabled = false; $('vo-build').textContent = 'Create my receptionist'; step(''); try { localStorage.removeItem('vc_site'); } catch (e) {} return wgo('biz'); }
+      const all = wsteps(), n = all[all.indexOf(wiz) + 1];
+      n ? wgo(n) : wfinish();
+    }
+    async function wnext() {
+      const err = $('vo-err'), fail = (m) => { err.textContent = m; err.classList.remove('hidden'); };
+      err.classList.add('hidden');
+      let upd = {};
+      if (wiz === 'biz') {
+        const name = $('vo-name').value.trim(), about = $('vo-about').value.trim();
+        if (!name) { fail('Add your business name.'); return $('vo-name').focus(); }
+        if (!about) { fail('Add a short line about what you do.'); return $('vo-about').focus(); }
+        upd = { company: name, businessDescription: about };
+        if (gen && gen.website) fs.setDoc(fs.doc(db, 'users', uid), { website: gen.website }, { merge: true }).catch(() => {});
+      } else if (wiz === 'book') {
+        upd = { services: rowsNow() };
+        if (gen && gen.hours) { if ($('vo-usehrs').checked) withZone(upd).hours = gen.hours; }
+        else {
+          const op = $('vo-op').value, cl = $('vo-cl').value;
+          if (days.length && op >= cl) return fail('Closing time has to be after opening time.');
+          if (days.length) {
+            const h = {}; ['mon', 'tue', 'wed', 'thu', 'fri', 'sat', 'sun'].forEach(d => { h[d] = { open: op, close: cl, closed: days.indexOf(d) === -1 }; });
+            withZone(upd).hours = h;
+          }
+        }
+      } else if (wiz === 'say') { const pr = $('vo-prompt').value.trim(); if (pr) upd = { systemPrompt: pr }; }
+      if (!uid || !fs) return fail('Please sign in again.');
+      const b = $('vo-next'); b.disabled = true; b.textContent = 'Saving…';
+      try { if (Object.keys(upd).length) { await fs.setDoc(fs.doc(db, 'users', uid), upd, { merge: true }); data = Object.assign({}, data, upd); } }
+      catch (e) { b.disabled = false; b.textContent = 'Continue'; return fail('Could not save: ' + e.message); }
+      wskipTo();
+    }
+    function wskipTo() { const all = wsteps(), n = all[all.indexOf(wiz) + 1]; n ? wgo(n) : wfinish(); }
+    $('vo-next').onclick = wnext;
+    $('vo-wskip').onclick = wskip;
+    $('vo-back').onclick = () => { const all = wsteps(); wgo(all[Math.max(0, all.indexOf(wiz) - 1)]); };
+    $('vo-logout').onclick = async () => { try { const A = await import("https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js"); await A.signOut(auth); } catch (e) {} location.href = '../index.html'; };
+    function startSetup() {
+      const site = pending();
+      gen = null; building++; step('');
+      $('vo-url').value = site || data.website || ''; $('vo-name').value = data.company || ''; $('vo-about').value = data.businessDescription || '';
+      list.innerHTML = '';
+      const sv = Array.isArray(data.services) ? data.services : [];
+      if (sv.length) sv.forEach(x => addRow(x.name, Number(x.minutes) || 30, false)); else addRow('', 30, false);
+      veil.classList.add('vo-full'); card.style.transition = 'none'; card.style.transform = 'none';
+      root.classList.add('vo-open'); veil.style.opacity = '1'; veil.style.pointerEvents = 'auto';
+      wgo('site');
+      root.classList.remove('vo-mask');
+      if (site) setTimeout(build, 400);
     }
     function hoursText(h) {
       const D = ['mon', 'tue', 'wed', 'thu', 'fri', 'sat', 'sun'], N = { mon: 'Mon', tue: 'Tue', wed: 'Wed', thu: 'Thu', fri: 'Fri', sat: 'Sat', sun: 'Sun' };
@@ -2053,13 +2202,13 @@
         $('vo-hrs').textContent = j.hours ? hoursText(j.hours) : '';
         $('vo-usehrs').checked = !!j.hours; $('vo-usepr').checked = true;
         $('vo-prompt').value = j.systemPrompt || '';
-        step(''); stage('check');
+        step(''); if (wiz) wgo('biz'); else stage('check');
       } catch (e) {
         if (run === building) step(e.message === 'Failed to fetch' ? 'Could not reach Vocallus. Check your internet and try again.' : e.message, true);
       } finally { clearInterval(t); if (run === building) { btn.disabled = false; btn.textContent = 'Create my receptionist'; } }
     }
     $('vo-site').addEventListener('submit', (e) => { e.preventDefault(); build(); });
-    $('vo-manual').onclick = () => { building++; step(''); $('vo-build').disabled = false; $('vo-build').textContent = 'Create my receptionist'; try { localStorage.removeItem('vc_site'); } catch (e) {} stage('form'); };
+    $('vo-manual').onclick = () => { building++; step(''); $('vo-build').disabled = false; $('vo-build').textContent = 'Create my receptionist'; try { localStorage.removeItem('vc_site'); } catch (e) {} if (wiz) wgo('biz'); else stage('form'); };
 
     function open(reason, required) {
       const site = pending();
@@ -2099,8 +2248,8 @@
       if (r) r(result);
     }
     $('vo-skip').onclick = () => { if (!mustFill) { try { sessionStorage.setItem('vo_skip', '1'); } catch (e) {} } close(false); };
-    veil.addEventListener('mousedown', (e) => { if (e.target === veil) $('vo-skip').click(); });
-    document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && veil.style.pointerEvents === 'auto') $('vo-skip').click(); });
+    veil.addEventListener('mousedown', (e) => { if (!wiz && e.target === veil) $('vo-skip').click(); });
+    document.addEventListener('keydown', (e) => { if (!wiz && e.key === 'Escape' && veil.style.pointerEvents === 'auto') $('vo-skip').click(); });
     $('vo-save').onclick = async () => {
       const err = $('vo-err');
       const about = $('vo-about').value.trim(), name = $('vo-name').value.trim();
@@ -2116,9 +2265,7 @@
         if (gen) {
           if (gen.website) fs.setDoc(fs.doc(db, 'users', uid), { website: gen.website }, { merge: true }).catch(() => {});
           if (gen.hours && $('vo-usehrs').checked) {
-            upd.hours = gen.hours;
-            const tz = Intl.DateTimeFormat().resolvedOptions().timeZone;
-            if (!data.timezone && ['America/New_York', 'America/Chicago', 'America/Denver', 'America/Phoenix', 'America/Los_Angeles', 'America/Anchorage', 'Pacific/Honolulu'].indexOf(tz) !== -1) upd.timezone = tz;
+            withZone(upd).hours = gen.hours;
           }
           const pr = $('vo-prompt').value.trim();
           if (pr && $('vo-usepr').checked) upd.systemPrompt = pr;
@@ -2191,22 +2338,27 @@
       db = fs.getFirestore(app);
       auth = getAuth(app);
       onAuthStateChanged(auth, (user) => {
-        if (!user) return done();
+        if (!user || window.vcGone) return done();
         uid = user.uid;
         let asked = false;
         fs.onSnapshot(fs.doc(db, 'users', uid), (snap) => {
+          if (window.vcGone) return;                      // account is being deleted
           data = snap.exists() ? snap.data() : {};
           renderChips();
           if (!gotData && (snap.exists() || !snap.metadata.fromCache)) { gotData = true; readyWaiters.splice(0).forEach(f => f()); }
           if (snap.metadata.fromCache) return;
           if (asked || !AUTO) return;
           asked = true;
-          if (!pending() && (skipped || String(data.businessDescription || '').trim())) return done();
-          open();
+          if (!blank(data)) {                             // already set up
+            try { localStorage.setItem('vc_setup_ok', '1'); } catch (e) {}
+            if (pending()) { root.classList.remove('vo-mask'); return open(); }
+            return done();
+          }
+          startSetup();
         }, () => done());
       });
     } catch (e) { done(); }
-    setTimeout(() => { if (!root.classList.contains('vo-open')) root.classList.remove('vo-check'); }, 6000);
+    setTimeout(() => { if (!root.classList.contains('vo-open')) root.classList.remove('vo-check', 'vo-mask'); }, 6000);
   </script>
 
 
@@ -2430,7 +2582,8 @@
           fs.onSnapshot(fs.doc(db, 'users', uid), async (s) => {
             userDoc = s.exists() ? s.data() : null;
             // Account record missing (e.g. sign-up didn't finish) -> create it so Save buttons work.
-            if (!s.exists() && !s.metadata.fromCache) {
+            if (window.vcGone) return;
+            if (first && !s.exists() && !s.metadata.fromCache) {
               try {
                 await fs.setDoc(fs.doc(db, 'users', uid), {
                   plan: 'none', name: user.displayName || '', email: user.email || '', createdAt: fs.serverTimestamp()
@@ -2540,7 +2693,7 @@
       window.addEventListener('resize', () => { if (isOpen()) place(); });
 
       const leave = (to) => {
-        try { ['vocallus_user', 'vocallus_agent', 'va_token'].forEach(k => localStorage.removeItem(k)); } catch (e) {}
+        try { ['vocallus_user', 'vocallus_agent', 'va_token', 'vc_setup_ok'].forEach(k => localStorage.removeItem(k)); } catch (e) {}
         document.body.style.transition = 'opacity .25s ease'; document.body.style.opacity = '0';
         setTimeout(() => { location.href = to; }, 260);
       };
@@ -2569,6 +2722,7 @@
         go.innerHTML = '<span style="display:inline-flex;align-items:center;gap:8px"><svg class="vu-spin" style="width:16px;height:16px" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><path d="M21 12a9 9 0 1 1-9-9" stroke-linecap="round"/></svg>Deleting…</span>';
         try {
           const tok = await auth.currentUser.getIdToken();
+          window.vcGone = true;                     // setup + alerts ignore the disappearing account
           const r = await fetch(BRIDGE + '/api/account/delete', {
             method: 'POST',
             headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + tok },
@@ -2576,9 +2730,11 @@
           });
           const j = await r.json().catch(() => ({}));
           if (!r.ok) throw new Error(j.error || ('Something went wrong (' + r.status + ').'));
+          try { ['vocallus_user', 'vocallus_agent', 'va_token', 'vc_setup_ok'].forEach(k => localStorage.removeItem(k)); } catch (e) {}
           try { await A.signOut(auth); } catch (e) {}
           leave('../index.html');
         } catch (e) {
+          window.vcGone = false;
           busy = false; go.disabled = false; go.textContent = 'Delete account';
           err.textContent = e.message === 'Failed to fetch' ? 'Couldn’t reach Vocallus. Try again in a moment.' : e.message;
           err.classList.remove('hidden');

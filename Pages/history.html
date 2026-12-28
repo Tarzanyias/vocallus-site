@@ -807,7 +807,8 @@
           fs.onSnapshot(fs.doc(db, 'users', uid), async (s) => {
             userDoc = s.exists() ? s.data() : null;
             // Account record missing (e.g. sign-up didn't finish) -> create it so Save buttons work.
-            if (!s.exists() && !s.metadata.fromCache) {
+            if (window.vcGone) return;
+            if (first && !s.exists() && !s.metadata.fromCache) {
               try {
                 await fs.setDoc(fs.doc(db, 'users', uid), {
                   plan: 'none', name: user.displayName || '', email: user.email || '', createdAt: fs.serverTimestamp()
@@ -917,7 +918,7 @@
       window.addEventListener('resize', () => { if (isOpen()) place(); });
 
       const leave = (to) => {
-        try { ['vocallus_user', 'vocallus_agent', 'va_token'].forEach(k => localStorage.removeItem(k)); } catch (e) {}
+        try { ['vocallus_user', 'vocallus_agent', 'va_token', 'vc_setup_ok'].forEach(k => localStorage.removeItem(k)); } catch (e) {}
         document.body.style.transition = 'opacity .25s ease'; document.body.style.opacity = '0';
         setTimeout(() => { location.href = to; }, 260);
       };
@@ -946,6 +947,7 @@
         go.innerHTML = '<span style="display:inline-flex;align-items:center;gap:8px"><svg class="vu-spin" style="width:16px;height:16px" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><path d="M21 12a9 9 0 1 1-9-9" stroke-linecap="round"/></svg>Deleting…</span>';
         try {
           const tok = await auth.currentUser.getIdToken();
+          window.vcGone = true;                     // setup + alerts ignore the disappearing account
           const r = await fetch(BRIDGE + '/api/account/delete', {
             method: 'POST',
             headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + tok },
@@ -953,9 +955,11 @@
           });
           const j = await r.json().catch(() => ({}));
           if (!r.ok) throw new Error(j.error || ('Something went wrong (' + r.status + ').'));
+          try { ['vocallus_user', 'vocallus_agent', 'va_token', 'vc_setup_ok'].forEach(k => localStorage.removeItem(k)); } catch (e) {}
           try { await A.signOut(auth); } catch (e) {}
           leave('../index.html');
         } catch (e) {
+          window.vcGone = false;
           busy = false; go.disabled = false; go.textContent = 'Delete account';
           err.textContent = e.message === 'Failed to fetch' ? 'Couldn’t reach Vocallus. Try again in a moment.' : e.message;
           err.classList.remove('hidden');
