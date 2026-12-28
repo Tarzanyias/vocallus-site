@@ -7380,7 +7380,7 @@ _DP_HOURS_JS = """
               [15, 30, 45, 60, 90].map(n => '<option value="' + n + '">' + n + ' min</option>').join('') + '</select></label>' +
           '</div>' +
         '</div>' +
-        '<div class="grid lg:grid-cols-2 gap-6">' +
+        '<div class="grid xl:grid-cols-2 gap-6">' +
           '<div>' +
             '<div id="vk-days" class="divide-y divide-gray-100 rounded-2xl border border-gray-100"></div>' +
           '</div>' +
@@ -11113,7 +11113,7 @@ _HOME_MAIN = r"""<main class="flex-1"><!-- VH_HOME_MARKER -->
     @media (prefers-reduced-motion: reduce) { .vh-in { animation: none; opacity: 1; } .vh-bar { animation: none; transform: scaleY(.6); } }
   </style>
   <section class="hero-fit vh-hero bg-white">
-    <video id="vh-vid" class="vh-vid" muted loop playsinline preload="none" aria-hidden="true" tabindex="-1"></video>
+    <video id="vh-vid" class="vh-vid" muted playsinline preload="none" aria-hidden="true" tabindex="-1"></video>
     <div class="vh-copy relative z-10 max-w-[1400px] mx-auto px-6 lg:px-12 pt-10 lg:py-16 w-full">
       <div class="lg:max-w-[440px] xl:max-w-[600px]">
         <h1 class="text-4xl sm:text-5xl lg:text-[52px] xl:text-[68px] font-bold leading-[1.04] tracking-[-0.04em] text-[#111111]" style="text-wrap:balance">Answer calls 24/7 with Solana</h1>
@@ -11126,7 +11126,7 @@ _HOME_MAIN = r"""<main class="flex-1"><!-- VH_HOME_MARKER -->
           </div>
           <p class="vh-msg mt-3 text-[14px] text-[#55565B]" role="status">Free to try. No card needed. <a href="Pages/signup.html" class="font-semibold text-[#111111] underline underline-offset-2">I don't have a website</a></p>
         </form>
-        <button id="vh-play" type="button" hidden class="vh-play mt-8 inline-flex items-center gap-3.5 rounded-full border border-neutral-300 bg-white py-2 pl-2 pr-6 text-left hover:border-[#C2500C] transition">
+        <button id="vh-play" type="button" class="vh-play mt-8 inline-flex items-center gap-3.5 rounded-full border border-neutral-300 bg-white py-2 pl-2 pr-6 text-left hover:border-[#C2500C] transition">
           <span class="vh-orb"><img src="Images/voices/solana.webp" alt="" width="52" height="52"><svg class="vh-ic-play" viewBox="0 0 24 24" fill="#fff" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg><svg class="vh-ic-stop" viewBox="0 0 24 24" fill="#fff" aria-hidden="true"><rect x="6.5" y="6.5" width="11" height="11" rx="1.5"/></svg></span>
           <span><span id="vh-play-t" class="block text-[16px] font-bold text-[#111111]">Hear a sample call</span><span class="block text-[13.5px] text-[#55565B]">Solana books a cleaning</span></span>
         </button>
@@ -11173,34 +11173,51 @@ _HOME_MAIN = r"""<main class="flex-1"><!-- VH_HOME_MARKER -->
   </section>
   <script>
     (function () {
+      // The call plays once and the phone stays on "Booked". Sound starts by itself only if the browser allows it.
       var v = document.getElementById('vh-vid'), play = document.getElementById('vh-play'), label = document.getElementById('vh-play-t'), pz = document.getElementById('vh-pause');
       if (!v) return;
       var small = matchMedia('(max-width: 1023px)'), still = matchMedia('(prefers-reduced-motion: reduce)').matches, audio = null;
+      var heard = false; try { heard = sessionStorage.getItem('vh_heard') === '1'; } catch (e) {}
       function pick() {
         var n = small.matches ? 'solana-call-phone' : 'solana-call';
-        if (v.dataset.n === n) return;
-        v.dataset.n = n; v.poster = 'Images/' + n + '.webp'; v.src = 'Videos/' + n + '.mp4';
-        if (!still) go();
+        if (v.dataset.n === n) return false;
+        v.dataset.n = n; v.poster = 'Images/' + n + '.webp?v=2'; v.src = 'Videos/' + n + '.mp4?v=2';
+        return true;
       }
       function go() { v.muted = true; var p = v.play(); if (p && p.catch) p.catch(function () {}); }
-      function icon() { pz.hidden = false; pz.classList.toggle('off', v.paused); pz.setAttribute('aria-label', v.paused ? 'Play animation' : 'Pause animation'); }
-      v.addEventListener('play', icon); v.addEventListener('pause', icon);
-      pick(); if (small.addEventListener) small.addEventListener('change', pick);
-      if (still) icon();
-      pz.addEventListener('click', function () { if (audio) stop(); if (v.paused) go(); else v.pause(); });
-      function stop() { if (audio) { audio.pause(); audio = null; } play.classList.remove('on'); label.textContent = 'Hear a sample call'; }
-      // The button only shows once the recording is uploaded.
-      fetch('Audio/sample-call.wav', { method: 'HEAD' }).then(function (r) { if (r.ok && /audio/.test(r.headers.get('content-type') || '')) play.hidden = false; }).catch(function () {});
-      play.addEventListener('click', function () {
-        if (audio) return stop();
-        audio = new Audio('Audio/sample-call.wav');
-        audio.addEventListener('ended', stop); audio.addEventListener('error', stop);
+      function seek(t) { try { v.currentTime = t; } catch (e) {} }
+      function icon() { pz.hidden = false; pz.classList.toggle('off', v.paused); pz.setAttribute('aria-label', v.ended ? 'Play again' : v.paused ? 'Play animation' : 'Pause animation'); }
+      ['play', 'pause', 'ended'].forEach(function (e) { v.addEventListener(e, icon); });
+      function off() { if (audio) { audio.pause(); audio = null; } play.classList.remove('on'); label.textContent = 'Hear a sample call'; }
+      function sound(from) {
+        var a = audio = new Audio('Audio/sample-call.mp3');
+        a.addEventListener('ended', off);
+        a.addEventListener('error', function () { if (audio === a) off(); });
+        if (from) a.addEventListener('loadedmetadata', function () { try { a.currentTime = from; } catch (e) {} }, { once: true });
         // The words on the phone follow the recording.
-        audio.addEventListener('playing', function () { try { v.currentTime = audio ? audio.currentTime : 0; } catch (e) {} go(); }, { once: true });
-        play.classList.add('on'); label.textContent = 'Stop the sample call';
-        audio.play().catch(stop);
+        a.addEventListener('playing', function () {
+          if (audio !== a) return;
+          play.classList.add('on'); label.textContent = 'Stop the sound';
+          try { sessionStorage.setItem('vh_heard', '1'); } catch (e) {}
+          seek(a.currentTime); go();
+        }, { once: true });
+        return a.play();
+      }
+      pick();
+      if (small.addEventListener) small.addEventListener('change', function () { if (pick() && !still) { off(); go(); } });
+      if (still) icon();
+      else if (heard || document.hidden) go();
+      else sound(0).catch(function () { off(); go(); });          // blocked: play it silently, the button turns sound on
+      play.addEventListener('click', function () {
+        if (audio) return off();
+        sound(1.9).catch(off);
         if (small.matches) v.scrollIntoView({ behavior: still ? 'auto' : 'smooth', block: 'center' });
       });
+      pz.addEventListener('click', function () {
+        var was = !v.paused; off();
+        if (was) v.pause(); else { if (v.ended) seek(0); go(); }
+      });
+      document.addEventListener('visibilitychange', function () { if (document.hidden) off(); });
     })();
     document.querySelectorAll('.vh-site').forEach(function (f) {
       f.addEventListener('submit', function (e) {

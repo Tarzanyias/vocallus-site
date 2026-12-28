@@ -44,9 +44,14 @@ def ask(key, model, voice, style, text):
 
 def samples(raw):
     """Google sends plain sound data, or sometimes a WAV file. Returns the sound with quiet ends cut off."""
-    if raw[:4] == b"RIFF":
-        i = raw.find(b"data")
-        raw = raw[i + 8:]
+    if raw[:4] == b"RIFF":  # read the sound only: Google adds hidden data after it, which plays as a loud buzz
+        i = 12
+        while i + 8 <= len(raw):
+            size = int.from_bytes(raw[i + 4:i + 8], "little")
+            if raw[i:i + 4] == b"data":
+                raw = raw[i + 8:i + 8 + size]
+                break
+            i += 8 + size + (size & 1)
     a = array.array("h")
     a.frombytes(raw[:len(raw) // 2 * 2])
     if sys.byteorder == "big":
@@ -108,7 +113,7 @@ def main():
     with wave.open(str(OUT), "wb") as w:
         w.setnchannels(1); w.setsampwidth(2); w.setframerate(RATE)
         w.writeframes(track.tobytes())
-    print("Saved Audio/sample-call.wav (%.1f seconds). Play it to check, then push." % (len(track) / RATE))
+    print("Saved Audio/sample-call.wav (%.1f seconds). The site plays sample-call.mp3, so ask Claude to swap it in." % (len(track) / RATE))
     return 0
 
 
