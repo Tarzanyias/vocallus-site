@@ -11173,15 +11173,14 @@ _HOME_MAIN = r"""<main class="flex-1"><!-- VH_HOME_MARKER -->
   </section>
   <script>
     (function () {
-      // The call plays once and the phone stays on "Booked". Sound starts by itself only if the browser allows it.
+      // The call plays once and ends on the Vocallus screen. Sound starts by itself; if the browser blocks that, it joins in on the first click or tap.
       var v = document.getElementById('vh-vid'), play = document.getElementById('vh-play'), label = document.getElementById('vh-play-t'), pz = document.getElementById('vh-pause');
       if (!v) return;
       var small = matchMedia('(max-width: 1023px)'), still = matchMedia('(prefers-reduced-motion: reduce)').matches, audio = null;
-      var heard = false; try { heard = sessionStorage.getItem('vh_heard') === '1'; } catch (e) {}
       function pick() {
         var n = small.matches ? 'solana-call-phone' : 'solana-call';
         if (v.dataset.n === n) return false;
-        v.dataset.n = n; v.poster = 'Images/' + n + '.webp?v=2'; v.src = 'Videos/' + n + '.mp4?v=2';
+        v.dataset.n = n; v.poster = 'Images/' + n + '.webp?v=3'; v.src = 'Videos/' + n + '.mp4?v=3';
         return true;
       }
       function go() { v.muted = true; var p = v.play(); if (p && p.catch) p.catch(function () {}); }
@@ -11198,7 +11197,6 @@ _HOME_MAIN = r"""<main class="flex-1"><!-- VH_HOME_MARKER -->
         a.addEventListener('playing', function () {
           if (audio !== a) return;
           play.classList.add('on'); label.textContent = 'Stop the sound';
-          try { sessionStorage.setItem('vh_heard', '1'); } catch (e) {}
           seek(a.currentTime); go();
         }, { once: true });
         return a.play();
@@ -11206,9 +11204,19 @@ _HOME_MAIN = r"""<main class="flex-1"><!-- VH_HOME_MARKER -->
       pick();
       if (small.addEventListener) small.addEventListener('change', function () { if (pick() && !still) { off(); go(); } });
       if (still) icon();
-      else if (heard || document.hidden) go();
-      else sound(0).catch(function () { off(); go(); });          // blocked: play it silently, the button turns sound on
+      else if (document.hidden) go();
+      else sound(0).catch(function () {                          // blocked: play it silently until the first click or tap
+        off(); go(); label.textContent = 'Tap for sound';
+        document.addEventListener('click', join);
+        v.addEventListener('ended', function () { document.removeEventListener('click', join); if (!audio) label.textContent = 'Hear a sample call'; }, { once: true });
+      });
+      function join(e) {
+        if (e.target.closest && e.target.closest('a, button, input, label, select, textarea')) return;
+        document.removeEventListener('click', join);
+        if (!audio && !v.paused) sound(v.currentTime).catch(off);
+      }
       play.addEventListener('click', function () {
+        document.removeEventListener('click', join);
         if (audio) return off();
         sound(1.9).catch(off);
         if (small.matches) v.scrollIntoView({ behavior: still ? 'auto' : 'smooth', block: 'center' });
