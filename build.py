@@ -643,9 +643,9 @@ def render_footer(ctx: Ctx) -> str:
       <div class="mt-14 pt-6 border-t border-neutral-100 flex flex-col sm:flex-row items-center justify-between gap-3">
         <p class="text-[13px] text-neutral-400">&copy; 2026 {SITE_NAME}. All rights reserved.</p>
         <div class="flex items-center gap-5 text-[13px] text-neutral-400">
-          <a href="#" class="hover:text-[#111111] transition-colors">Privacy</a>
-          <a href="#" class="hover:text-[#111111] transition-colors">Terms</a>
-          <a href="#" class="hover:text-[#111111] transition-colors">Security</a>
+          <a href="{ctx.u('Pages/privacy.html')}" class="hover:text-[#111111] transition-colors">Privacy</a>
+          <a href="{ctx.u('Pages/terms.html')}" class="hover:text-[#111111] transition-colors">Terms</a>
+          <a href="{ctx.u('Pages/privacy.html')}#security" class="hover:text-[#111111] transition-colors">Security</a>
         </div>
       </div>
     </div>
@@ -3959,132 +3959,54 @@ BRIDGE_HELPER = '''
 DASH_HOME = '''
     <div id="panel-home" class="panel max-w-[1200px] mx-auto px-8 py-8">
 
-      <div class="bg-white rounded-3xl shadow-[0_2px_10px_rgba(0,0,0,0.05)] border border-gray-100 p-8 mb-8 flex justify-between items-center relative overflow-hidden h-[180px]">
-        <div class="z-10 mt-[-20px]">
-          <p id="today-date" class="text-gray-800 text-[22px] mb-2 font-medium"></p>
-          <h1 class="text-[32px] font-semibold text-gray-900">Good morning, <span id="greeting-name">there</span></h1>
-          <p id="banner-line" class="text-gray-500 text-[15px] mt-2">Loading…</p>
-        </div>
-        <div class="absolute right-0 top-0 bottom-0 w-[400px] pointer-events-none flex items-center justify-end">
-          <svg width="400" height="180" viewBox="0 0 400 180" xmlns="http://www.w3.org/2000/svg" class="absolute right-0">
-            <path d="M 200 40 Q 230 20 260 40 Q 290 20 320 50" stroke="#f3f4f6" stroke-width="4" fill="none" stroke-linecap="round"/>
-            <circle cx="250" cy="50" r="40" fill="#f9fafb" />
-            <circle cx="300" cy="60" r="30" fill="#f9fafb" />
-            <path d="M 360 30 L 260 70 L 320 90 Z" fill="#d4d4d4" />
-            <path d="M 360 30 L 320 90 L 310 110 L 340 80 Z" fill="#a3a3a3" />
-            <path d="M 330 80 L 350 140 L 380 90 Z" fill="#22c55e" />
-            <path d="M 330 80 L 320 120 L 340 125 Z" fill="#16a34a" />
-            <path d="M 230 80 L 250 120 L 290 100 Z" fill="#3b82f6" />
-            <path d="M 230 80 L 240 105 L 260 100 Z" fill="#2563eb" />
-          </svg>
+      <div class="va-head">
+        <div>
+          <p id="today-date" class="va-date"></p>
+          <h1>Good morning, <span id="greeting-name">there</span></h1>
+          <p id="banner-line">&nbsp;</p>
         </div>
       </div>
 
-      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5 mb-8">
-        <div class="bg-[#f9fafb] rounded-[20px] border border-gray-100 p-6">
-          <div class="flex items-center justify-between mb-4">
-            <div class="w-10 h-10 rounded-xl bg-black flex items-center justify-center">
-              <svg class="w-5 h-5 text-white" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"/></svg>
-            </div>
-          </div>
-          <div class="text-[13px] text-gray-500 font-medium">Calls today</div>
-          <div id="stat-calls" class="text-[28px] font-semibold text-gray-900 mt-1">0</div>
+      <div id="va-hero" class="va-hero">
+        <img src="../Images/voices/solana.webp" alt="" class="va-orb" width="56" height="56">
+        <div class="va-hero-t">
+          <div class="va-hero-l"><span id="va-dot"></span><span id="va-state">&nbsp;</span></div>
+          <div id="va-num" class="va-hero-n">&nbsp;</div>
         </div>
-        <div class="bg-[#f9fafb] rounded-[20px] border border-gray-100 p-6">
-          <div class="flex items-center justify-between mb-4">
-            <div class="w-10 h-10 rounded-xl bg-black flex items-center justify-center">
-              <svg class="w-5 h-5 text-white" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
-            </div>
-          </div>
-          <div class="text-[13px] text-gray-500 font-medium">Booked by Solana</div>
-          <div id="stat-appts" class="text-[28px] font-semibold text-gray-900 mt-1">0</div>
-          <div class="text-[12px] text-gray-400 mt-1">This week</div>
-        </div>
-        <div class="bg-[#f9fafb] rounded-[20px] border border-gray-100 p-6">
-          <div class="flex items-center justify-between mb-4">
-            <div class="w-10 h-10 rounded-xl bg-black flex items-center justify-center">
-              <svg class="w-5 h-5 text-white" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
-            </div>
-          </div>
-          <div class="text-[13px] text-gray-500 font-medium">Avg call length</div>
-          <div id="stat-avg" class="text-[28px] font-semibold text-gray-900 mt-1">0:00</div>
-          <div class="text-[12px] text-gray-400 mt-1">Last 7 days</div>
-        </div>
-        <div class="bg-[#f9fafb] rounded-[20px] border border-gray-100 p-6">
-          <div class="flex items-center justify-between mb-4">
-            <div class="w-10 h-10 rounded-xl bg-black flex items-center justify-center">
-              <svg class="w-5 h-5 text-white" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></svg>
-            </div>
-          </div>
-          <div class="text-[13px] text-gray-500 font-medium">Minutes used</div>
-          <div id="stat-minutes" class="text-[28px] font-semibold text-gray-900 mt-1">0</div>
-          <div class="text-[12px] text-gray-400 mt-1">of <span id="stat-limit">0</span> this month</div>
-          <div class="mt-3 h-1.5 bg-gray-200 rounded-full overflow-hidden">
-            <div id="minutes-bar" class="h-full bg-black rounded-full" style="width:0%"></div>
-          </div>
+        <div class="va-hero-b">
+          <button id="va-copy" type="button" class="va-btn" hidden>Copy number</button>
+          <a id="va-cta" href="solana.html" class="va-btn va-dark">Test Solana</a>
         </div>
       </div>
+      <div hidden><span id="right-agent-name">Solana</span><span id="right-number"></span><span id="right-plan"></span></div>
 
-      <div class="bg-white rounded-3xl border border-gray-100 p-7 mb-8 shadow-[0_2px_10px_rgba(0,0,0,0.03)]">
-        <div class="flex items-center justify-between mb-6">
-          <div>
-            <h2 class="text-[19px] font-semibold text-gray-900">Call volume</h2>
-            <p class="text-[13px] text-gray-500 mt-0.5">Last 7 days</p>
-          </div>
-        </div>
-        <div id="chart" class="flex items-end justify-between gap-3 h-[180px]"></div>
-        <div id="chart-labels" class="flex justify-between gap-3 mt-3 text-[12px] text-gray-400 font-medium"></div>
+      <div class="va-stats">
+        <div class="va-card va-stat"><div class="va-lab">Calls today</div><div id="stat-calls" class="va-big">0</div><div class="va-sub">All calls to your number</div></div>
+        <div class="va-card va-stat"><div class="va-lab">Booked by Solana</div><div id="stat-appts" class="va-big">0</div><div class="va-sub">This week</div></div>
+        <div class="va-card va-stat"><div class="va-lab">Average call</div><div id="stat-avg" class="va-big">0</div><div class="va-sub">Last 7 days</div></div>
+        <div class="va-card va-stat"><div class="va-lab">Minutes used</div><div id="stat-minutes" class="va-big">0</div><div class="va-meter"><div id="minutes-bar" style="width:0%"></div></div><div class="va-sub">of <span id="stat-limit">0</span> this month</div></div>
       </div>
 
-      <div class="relative mb-6">
-        <svg class="absolute left-4 top-1/2 -translate-y-1/2 text-gray-500 w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
-        <input id="call-search" type="text" placeholder="Search by caller number" class="w-full pl-12 pr-4 py-[14px] rounded-2xl border border-gray-300 focus:outline-none focus:border-gray-400 hover:border-gray-400 text-[15px] shadow-sm">
+      <div class="va-two">
+        <section class="va-card">
+          <div class="va-ch"><h2>Calls</h2><span class="va-sub">Last 7 days</span></div>
+          <div id="chart" class="va-chart" role="img" aria-label="Calls per day, last 7 days"></div>
+          <div id="chart-labels" class="va-days"></div>
+        </section>
+        <section class="va-card">
+          <div class="va-ch"><h2>Coming up</h2><a href="calendar.html">Calendar</a></div>
+          <div id="activity-feed"><div class="va-none">Loading</div></div>
+        </section>
       </div>
 
-      <div class="flex items-center justify-between border-b border-gray-200 mb-0">
-        <div class="flex space-x-8">
-          <button class="text-black font-medium pb-4 border-b-2 border-black text-[15px]">Recent calls</button>
+      <section class="va-card va-calls">
+        <div class="va-ch">
+          <h2>Recent calls</h2>
+          <label class="va-search"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/></svg><input id="call-search" type="tel" placeholder="Search by number" aria-label="Search calls by phone number"></label>
+          <a href="history.html">See all</a>
         </div>
-      </div>
-
-      <div id="call-list" class="flex flex-col"></div>
-
-      <div class="w-full flex flex-col gap-6 mt-8">
-        <div class="bg-[#f9fafb] rounded-[24px] border border-gray-100 p-6 pt-8 pb-8">
-          <div class="flex items-center mb-6">
-            <div class="w-16 h-16 rounded-full bg-white flex items-center justify-center mr-4 relative border border-gray-200 flex-shrink-0">
-              <img src="../Images/logo.png" class="w-full h-full rounded-full object-cover" alt="">
-              <span class="absolute -bottom-0.5 -right-0.5 w-4 h-4 bg-green-500 rounded-full border-2 border-[#f9fafb]"></span>
-            </div>
-            <div>
-              <h2 class="font-medium text-lg" id="right-agent-name">Solana</h2>
-              <p class="text-[13px] text-gray-500 mt-1">Online &amp; answering</p>
-            </div>
-          </div>
-          <div class="space-y-4">
-            <div>
-              <div class="text-[15px] font-medium mb-1">Current number</div>
-              <div class="text-[15px] text-gray-700" id="right-number">None</div>
-            </div>
-            <div class="pt-2">
-              <div class="text-[15px] font-medium mb-1">Plan</div>
-              <div class="text-[15px] text-gray-700" id="right-plan">None</div>
-            </div>
-            <div class="pt-4">
-              <a href="solana.html" class="text-[15px] font-medium text-black hover:underline decoration-1 underline-offset-2">Configure Solana</a>
-            </div>
-          </div>
-        </div>
-
-        <div class="bg-[#f9fafb] rounded-[24px] border border-gray-100 p-6 pb-8">
-          <div class="flex justify-between items-center mb-6">
-            <span class="font-medium text-[19px] text-gray-900">Live activity</span>
-          </div>
-          <div id="activity-feed" class="space-y-5">
-            <div class="text-[13px] text-gray-400">No activity yet.</div>
-          </div>
-        </div>
-      </div>
+        <div id="call-list"></div>
+      </section>
     </div>
 '''
 
@@ -4272,8 +4194,9 @@ DASH_JS = '''
           var t = asDate(c.startedAt); return t && t.getTime() >= dayStart;
         });
         $('stat-calls').textContent = todayCalls.length;
+        var hers = todayCalls.filter(function (c) { return ['answered-by-you', 'missed', 'forwarded', 'after-hours', 'out-of-minutes'].indexOf(c.status) === -1 && c.answeredBy !== 'person'; }).length;
         $('banner-line').textContent = todayCalls.length
-          ? ('Solana answered ' + todayCalls.length + ' call' + (todayCalls.length === 1 ? '' : 's') + ' today')
+          ? ('Solana answered ' + hers + ' call' + (hers === 1 ? '' : 's') + ' today')
           : 'No calls yet today';
 
         var aiBookings = appts.filter(function (a) {
@@ -4313,16 +4236,19 @@ DASH_JS = '''
         var chart = $('chart'), labels = $('chart-labels');
         chart.innerHTML = ''; labels.innerHTML = '';
         var max = Math.max.apply(null, counts.map(function (c) { return c.n; }).concat([1]));
-        counts.forEach(function (c) {
+        var total = counts.reduce(function (t, c) { return t + c.n; }, 0);
+        counts.forEach(function (c, i) {
           var col = document.createElement('div');
-          col.className = 'flex-1 flex flex-col justify-end';
-          col.innerHTML = '<div class="rounded-t-md bg-black" style="height:' + ((c.n / max) * 100) + '%"></div>';
+          col.className = 'va-col' + (i === 6 ? ' va-now' : '');
+          col.title = c.day + ': ' + c.n + (c.n === 1 ? ' call' : ' calls');
+          col.innerHTML = '<span>' + (c.n || '') + '</span><i style="height:' + (c.n ? Math.max(4, (c.n / max) * 82) : 0) + '%"></i>';
           chart.appendChild(col);
           var lbl = document.createElement('div');
-          lbl.className = 'flex-1 text-center';
-          lbl.textContent = c.day;
+          lbl.textContent = i === 6 ? 'Today' : c.day;
           labels.appendChild(lbl);
         });
+        chart.setAttribute('aria-label', 'Calls per day, last 7 days: ' + counts.map(function (c) { return c.day + ' ' + c.n; }).join(', '));
+        if (!total) chart.insertAdjacentHTML('beforeend', '<div class="va-none va-mid">No calls in the last 7 days</div>');
 
         renderCalls();
         renderActivity();
@@ -4373,33 +4299,22 @@ DASH_JS = '''
       });
 
       /* ---------- activity feed ---------- */
-      function renderActivity() {
-        var feed = $('activity-feed');
-        var events = [];
-        calls.slice(0, 20).forEach(function (c) {
-          var t = asDate(c.startedAt);
-          if (t) events.push({ t: t, text: 'Call from ' + (fmtPhone(c.from) || 'Unknown') });
-        });
-        appts.filter(function (a) { return a.source === 'ai'; }).slice(0, 20).forEach(function (a) {
-          var t = asDate(a.createdAt);
-          if (t) {
-            var start = asDate(a.start);
-            var when = start ? start.toLocaleString([], { weekday:'short', hour:'numeric', minute:'2-digit' }) : '';
-            events.push({ t: t, text: 'Solana booked ' + (a.customerName || 'a caller') + (when ? ' for ' + when : '') });
-          }
-        });
-        events.sort(function (a, b) { return b.t - a.t; });
-        events = events.slice(0, 8);
-        if (!events.length) {
-          feed.innerHTML = '<div class="text-[13px] text-gray-400">No activity yet.</div>';
-          return;
-        }
+      function renderActivity() {            // next appointments
+        var feed = $('activity-feed'), now = Date.now();
+        var next = appts.map(function (a) { return { a: a, t: asDate(a.start), e: asDate(a.end) }; })
+          .filter(function (x) { return x.t && (x.e || x.t).getTime() >= now; })
+          .sort(function (x, y) { return x.t - y.t; }).slice(0, 4);
+        if (!next.length) { feed.innerHTML = '<div class="va-none">Nothing booked yet. Appointments Solana books show up here.</div>'; return; }
         feed.innerHTML = '';
-        events.forEach(function (e) {
-          var el = document.createElement('div');
-          el.className = 'flex items-start gap-3';
-          el.innerHTML = '<div class="w-8 h-8 rounded-full bg-black flex items-center justify-center flex-shrink-0 mt-0.5"><svg class="w-4 h-4 text-white" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg></div><div class="flex-1 min-w-0"><p class="text-[14px] text-gray-800 leading-[1.5]"></p><p class="text-[12px] text-gray-400 mt-0.5">' + timeAgo(e.t) + '</p></div>';
-          el.querySelector('p').textContent = e.text;
+        next.forEach(function (x) {
+          var el = document.createElement('a');
+          el.className = 'va-next';
+          el.href = 'calendar.html#date=' + x.t.getFullYear() + '-' + ('0' + (x.t.getMonth() + 1)).slice(-2) + '-' + ('0' + x.t.getDate()).slice(-2);
+          el.innerHTML = '<div class="va-tile"><b></b><span></span></div><div class="va-grow"><div class="va-t1"></div><div class="va-t2"></div></div>';
+          el.querySelector('b').textContent = x.t.getDate();
+          el.querySelector('.va-tile span').textContent = x.t.toLocaleDateString('en-US', { weekday: 'short' });
+          el.querySelector('.va-t1').textContent = x.a.customerName || x.a.title || 'Appointment';
+          el.querySelector('.va-t2').textContent = x.t.toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit' }) + (x.a.customerName && x.a.title ? ' · ' + x.a.title : '');
           feed.appendChild(el);
         });
       }
@@ -6291,20 +6206,15 @@ _DP_DASH_JS = """
     try {
 """ + _DP_FB + """
       const { getAuth, onAuthStateChanged } = await import("https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js");
-      const { getFirestore, doc, getDoc, collection, query, where, getDocs, Timestamp } =
+      const { getFirestore, doc, getDoc } =
         await import("https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js");
       const auth = getAuth(app), db = getFirestore(app);
 
       onAuthStateChanged(auth, async (user) => {
         if (!user) return;
         const h1 = document.querySelector('#panel-home h1');
-        const banner = document.getElementById('banner-line');
 
-        const start = new Date(); start.setHours(0, 0, 0, 0);
-        const [userRes, callsRes] = await Promise.allSettled([
-          getDoc(doc(db, 'users', user.uid)),
-          getDocs(query(collection(db, 'users', user.uid, 'calls'), where('startedAt', '>=', Timestamp.fromDate(start))))
-        ]);
+        const [userRes] = await Promise.allSettled([getDoc(doc(db, 'users', user.uid))]);
 
         let name = '';
         if (userRes.status === 'fulfilled' && userRes.value.exists()) name = userRes.value.data().name || '';
@@ -6312,19 +6222,6 @@ _DP_DASH_JS = """
         if (h1) {
           h1.innerHTML = greet() + ', <span id="greeting-name"></span>';
           h1.querySelector('#greeting-name').textContent = name;
-        }
-
-        if (banner) {
-          if (callsRes.status === 'fulfilled') {
-            const n = callsRes.value.size;
-            banner.textContent = n ? ('Solana answered ' + n + ' call' + (n === 1 ? '' : 's') + ' today') : 'No calls yet today';
-          } else {
-            const e = callsRes.reason || {};
-            console.error('Vocallus calls:', e);
-            banner.textContent = (e.code === 'permission-denied')
-              ? 'Firestore rules are blocking call history - publish the rules that include "calls".'
-              : 'No calls yet today';
-          }
         }
 
         clearTimeout(fallback);
@@ -6755,6 +6652,8 @@ _DP_CALL_HELPERS = """
       if (st === 'completed') return ['Completed', 'bg-green-50 text-green-700'];
       if (st === 'in-progress' || st === 'in_progress') return ['In progress', 'bg-blue-50 text-blue-700'];
       if (st === 'forwarded') return ['Forwarded', 'bg-purple-50 text-purple-700'];
+      if (st === 'answered-by-you') return ['You answered', 'bg-blue-50 text-blue-700'];
+      if (st === 'missed') return ['Missed', 'bg-red-50 text-red-700'];
       if (st === 'after-hours') return ['After hours', 'bg-amber-50 text-amber-700'];
       return [st.replace(/[-_]/g, ' '), 'bg-gray-100 text-gray-600'];
     };
@@ -6787,7 +6686,7 @@ _DP_RECENT_JS = """
         if (!loaded) return;
         const q = ((search && search.value) || '').replace(/\\D/g, '');
         let rows = q ? calls.filter(c => String(c.from || '').replace(/\\D/g, '').includes(q)) : calls;
-        rows = rows.slice(0, 20);
+        rows = rows.slice(0, q ? 20 : 6);
         if (!rows.length) {
           list.innerHTML = q
             ? '<div class="py-12 text-center text-[14px] text-gray-400">No calls match that number.</div>'
@@ -6797,22 +6696,22 @@ _DP_RECENT_JS = """
         list.innerHTML = '';
         rows.forEach(c => {
           const row = document.createElement('div');
-          row.className = 'bg-white px-2 py-5 border-b border-gray-200 cursor-pointer hover:bg-gray-50 transition-colors';
-          row.addEventListener('click', () => { location.href = 'history.html#call=' + c.id; });
-          row.innerHTML =
-            '<div class="flex items-center gap-3 flex-wrap mb-1">' +
-              '<div class="vc-num text-[15px] font-semibold text-gray-900"></div>' +
-              '<div class="vc-ago text-[13px] text-gray-500"></div>' +
-              '<span class="vc-st ml-auto text-[11px] font-semibold uppercase tracking-wider px-2 py-0.5 rounded-full"></span>' +
-            '</div><div class="vc-dur text-[13px] text-gray-500"></div>' +
-            '<div class="vc-sum hidden text-[13.5px] text-gray-700 mt-1.5 leading-[1.5]"></div>';
-          const [label, cls] = statusPill(c.status);
-          row.querySelector('.vc-num').textContent = fmtPhone(c.from);
-          row.querySelector('.vc-ago').textContent = tsOf(c) ? ago(tsOf(c)) : '';
-          row.querySelector('.vc-st').textContent = label;
-          row.querySelector('.vc-st').className += ' ' + cls;
-          row.querySelector('.vc-dur').textContent = 'Duration ' + (c.durationSec ? fmtDur(c.durationSec) : '—');
-          if (c.summary) { const sm = row.querySelector('.vc-sum'); sm.textContent = c.summary; sm.classList.remove('hidden'); }
+          row.className = 'va-row';
+          row.tabIndex = 0; row.setAttribute('role', 'link');
+          const go = () => { location.href = 'history.html#call=' + c.id; };
+          row.addEventListener('click', go);
+          row.addEventListener('keydown', (e) => { if (e.key === 'Enter') go(); });
+          const did = (t) => (c.actions || []).some(a => a.type === t && (t !== 'book_appointment' || a.ok));
+          const [label, cls] = did('book_appointment') ? ['Booked', 'bg-green-50 text-green-700']
+            : (did('take_message') || c.message) ? ['Message', 'bg-amber-50 text-amber-700']
+            : c.status && c.status !== 'completed' ? statusPill(c.status) : ['Answered', 'bg-gray-100 text-gray-600'];
+          row.innerHTML = '<div class="va-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"/></svg></div>' +
+            '<div class="va-grow"><div class="va-t1"></div><div class="va-t2"></div></div>' +
+            '<div class="va-end"><span class="va-pill ' + cls + '"></span><div class="va-t2"></div></div>';
+          row.querySelector('.va-t1').textContent = fmtPhone(c.from);
+          row.querySelector('.va-grow .va-t2').textContent = c.summary || 'No summary for this call';
+          row.querySelector('.va-pill').textContent = label;
+          row.querySelector('.va-end .va-t2').textContent = (tsOf(c) ? ago(tsOf(c)) : '') + (c.durationSec ? ' · ' + fmtDur(c.durationSec) : '');
           list.appendChild(row);
         });
       }
@@ -6892,6 +6791,7 @@ _DP_HISTORY_JS = """
           ? 'Booked ' + (a.reason || 'an appointment') + (a.name ? ' for ' + a.name : '') + ' on ' + niceDate(a.date) + ' at ' + a.time
           : 'Tried to book ' + niceDate(a.date) + ' at ' + (a.time || '?') + ' (not available)';
         if (a.type === 'take_message') return 'Took a message' + (a.name ? ' from ' + a.name : '');
+        if (a.type === 'connect_to_person') return a.ok ? 'Put the caller through to your phone' : 'Rang your phone. Nobody picked up.';
         return a.type;
       }
       function closeDetail() {
@@ -6935,7 +6835,7 @@ _DP_HISTORY_JS = """
         }
         h += '<div><div class="text-[12px] font-semibold uppercase tracking-wide text-gray-400 mb-2">Conversation</div>';
         if (!lines.length) {
-          h += '<p class="text-[13.5px] text-gray-500">' + (c.status === 'in-progress' ? 'This call is still going. The conversation shows here when it ends.' : 'No transcript for this call.') + '</p>';
+          h += '<p class="text-[13.5px] text-gray-500">' + (c.status === 'in-progress' ? 'This call is still going. The conversation shows here when it ends.' : c.status === 'answered-by-you' ? 'You took this call, so there is nothing to show here.' : c.status === 'missed' ? 'They hung up while your phone was ringing.' : 'No transcript for this call.') + '</p>';
         } else {
           h += '<div class="space-y-3">';
           lines.forEach(l => {
@@ -7647,11 +7547,12 @@ _DP_ALERTS_JS = """
       pop.className = 'fixed z-[70] w-[330px] max-w-[calc(100vw-32px)] rounded-2xl bg-white border border-gray-200 p-5';
       pop.style.cssText += ';left:100px;bottom:24px;opacity:0;transform:translateY(6px);pointer-events:none;' +
         'transition:opacity .15s ease, transform .15s ease;box-shadow:0 12px 40px rgba(0,0,0,.16)';
-      document.body.appendChild(pop);
+      pop.id = 'va-pop'; document.body.appendChild(pop);
 
       const toast = document.createElement('div');
       toast.className = 'fixed z-[70] left-[100px] bottom-6 w-[330px] max-w-[calc(100vw-32px)] rounded-2xl bg-black text-white p-4 cursor-pointer';
       toast.style.cssText += ';opacity:0;transform:translateY(6px);pointer-events:none;transition:opacity .15s ease, transform .15s ease';
+      toast.id = 'va-toast';
       document.body.appendChild(toast);
 
       let isOpen = false, state = 'ask', note = '', busy = false;
@@ -8641,6 +8542,16 @@ _DP_ONBOARD_JS = """
     #vo-veil.vo-full .vo-day { min-width: 48px; }
     .vo-pt { flex: 1; height: 4px; border-radius: 4px; background: #e8e8ea; overflow: hidden; }
     .vo-pt i { display: block; height: 100%; width: 0; background: #111; border-radius: 4px; transition: width .35s cubic-bezier(.16,1,.3,1); }
+    #vo-veil.vo-full #vo-prog { align-items: flex-start; gap: 0; }
+    .vo-n { flex: 1; position: relative; display: flex; flex-direction: column; align-items: center; gap: 7px; font-size: 12.5px; font-weight: 600; color: #77787e; text-align: center; }
+    .vo-n b { position: relative; z-index: 1; width: 30px; height: 30px; border-radius: 50%; display: grid; place-items: center; font-size: 14px; background: #fff; border: 2px solid #dcdcdf; color: #77787e; transition: background .25s, border-color .25s, color .25s; }
+    .vo-n + .vo-n::before { content: ''; position: absolute; top: 14px; right: 50%; width: 100%; height: 2px; background: #dcdcdf; transition: background .25s; }
+    .vo-n.at, .vo-n.ok { color: #111; } .vo-n.ok b { background: #111; border-color: #111; color: #fff; } .vo-n.at b { border-color: #111; color: #111; }
+    .vo-n.ok + .vo-n::before { background: #111; }
+    .vt-row { display: flex; align-items: center; gap: 16px; width: 100%; text-align: left; border: 1px solid #dcdcdf; border-radius: 16px; padding: 16px 18px; background: #fff; }
+    .vt-row > span:first-child { flex: 1; } .vt-row strong { display: block; font-size: 16px; color: #111; } .vt-row small { display: block; font-size: 13.5px; line-height: 1.5; color: #5a5b61; margin-top: 2px; }
+    .vt-sw { position: relative; width: 52px; height: 31px; border-radius: 99px; background: #d4d4d8; flex-shrink: 0; transition: background .2s; } .vt-sw::after { content: ''; position: absolute; top: 3px; left: 3px; width: 25px; height: 25px; border-radius: 50%; background: #fff; box-shadow: 0 1px 3px rgba(0,0,0,.25); transition: transform .2s cubic-bezier(.4,0,.2,1); }
+    [aria-checked="true"] .vt-sw, .vt-sw[aria-checked="true"] { background: #138a43; } [aria-checked="true"] .vt-sw::after, .vt-sw[aria-checked="true"]::after { transform: translateX(21px); }
     .vo-day { padding: 8px 10px; border-radius: 10px; border: 1px solid #d8d8db; font-size: 13.5px; font-weight: 600; color: #5a5b61; background: #fff; transition: background .15s, color .15s; }
     .vo-day[aria-pressed="true"] { background: #111; border-color: #111; color: #fff; }
     .vo-chip { animation: voChip .25s ease both; }
@@ -8677,7 +8588,7 @@ _DP_ONBOARD_JS = """
       '<div id="vo-top"><span class="inline-flex items-center gap-2 text-[19px] font-bold tracking-tight"><img src="/Images/icon-192.png" alt="" class="w-7 h-7">Vocallus</span>' +
         '<button id="vo-logout" type="button" class="text-[14px] font-semibold text-gray-600 hover:text-black">Log out</button></div>' +
       '<div id="vo-card" class="bg-white rounded-3xl w-full max-w-[560px] max-h-[92vh] overflow-y-auto p-7" style="transform:translateY(12px) scale(.98);transition:transform .28s cubic-bezier(.16,1,.3,1);box-shadow:0 24px 60px rgba(0,0,0,.2)">' +
-        '<div id="vo-prog" role="progressbar" aria-valuemin="1" aria-label="Setup progress"><div class="vo-pt"><i></i></div><span></span></div>' +
+        '<div id="vo-prog" role="progressbar" aria-valuemin="1" aria-label="Setup progress"></div>' +
         '<h2 id="vo-title" class="text-[22px] font-semibold text-gray-900 mt-1"></h2>' +
         '<p id="vo-sub" class="text-[14px] text-gray-500 mt-1.5"></p>' +
         '<div id="vo-reason" class="text-[13px] font-semibold text-gray-900 bg-gray-50 border border-gray-200 rounded-xl px-3.5 py-2.5" style="max-height:0;opacity:0;overflow:hidden;margin-top:0;padding-top:0;padding-bottom:0;transition:all .25s ease"></div>' +
@@ -8717,6 +8628,16 @@ _DP_ONBOARD_JS = """
           '<label id="vo-hrow" class="flex items-start gap-2.5 text-[13.5px] text-gray-800 cursor-pointer"><input id="vo-usehrs" type="checkbox" checked class="mt-0.5 w-4 h-4 accent-black">' +
             '<span><span class="font-semibold">Use these hours</span><br><span id="vo-hrs" class="text-gray-500"></span></span></label>' +
         '</div>' +
+        '</div>' +
+        '<div id="vo-team" style="display:none" class="mt-6">' +
+          '<button id="vo-ton" type="button" role="switch" aria-checked="false" class="vt-row"><span><strong>I’m available</strong><small>Ring my phone first. If I don’t pick up in about 4 rings, Solana answers.</small></span><span class="vt-sw"></span></button>' +
+          '<div id="vo-tset" style="display:none">' +
+            '<label for="vo-tph" class="block text-[13px] font-semibold text-gray-700 mt-5 mb-1.5">Phone to ring</label>' +
+            '<input id="vo-tph" type="tel" autocomplete="tel" class="' + fld + '" placeholder="(555) 123-4567">' +
+            '<label for="vo-twh" class="block text-[13px] font-semibold text-gray-700 mt-4 mb-1.5">When</label>' +
+            '<select id="vo-twh" class="' + fld + '"><option value="open">During my business hours</option><option value="always">Any time, day or night</option></select>' +
+          '</div>' +
+          '<p class="text-[13px] text-gray-500 mt-4 leading-[1.55]">You can turn this on or off any time from your dashboard. Calls you take use your plan minutes too.</p>' +
         '</div>' +
         '<div id="vo-extra" style="display:none" class="mt-5 space-y-3">' +
           '<label id="vo-prow" class="flex items-start gap-2.5 text-[13.5px] text-gray-800 cursor-pointer"><input id="vo-usepr" type="checkbox" checked class="mt-0.5 w-4 h-4 accent-black">' +
@@ -8774,7 +8695,7 @@ _DP_ONBOARD_JS = """
       $('vo-form').style.display = name === 'site' ? 'none' : '';
       $('vo-found').style.display = $('vo-extra').style.display = $('vo-hbox').style.display = name === 'check' ? '' : 'none';
       $('vo-biz').style.display = $('vo-book').style.display = $('vo-prow').style.display = $('vo-prow2').style.display = '';
-      $('vo-hred').style.display = $('vo-wrow').style.display = $('vo-wskipb').style.display = 'none';
+      $('vo-team').style.display = $('vo-hred').style.display = $('vo-wrow').style.display = $('vo-wskipb').style.display = 'none';
       card.scrollTop = 0;
     }
 
@@ -8783,22 +8704,28 @@ _DP_ONBOARD_JS = """
     const WT = {
       site: ['What is your website?', 'Solana reads it and sets herself up: your services, your hours and what to say on calls.'],
       biz: ['Tell Solana about your business', 'She needs these two to answer your phone.'],
-      book: ['What can people book?', 'Solana only offers times when you are open.'],
-      say: ['What Solana will say', 'Written from your website. Change anything you like.']
+      book: ['When are you open?', 'Solana only books inside these hours. Add what people can book, too.'],
+      say: ['What Solana will say', 'Written from your website. Change anything you like.'],
+      team: ['Want to take calls yourself?', 'This is off unless you turn it on. When it is off, Solana answers every call.']
     };
-    const wsteps = () => gen ? ['site', 'biz', 'book', 'say'] : ['site', 'biz', 'book'];
+    const WN = { site: 'Website', biz: 'Business', book: 'Hours', say: 'Script', team: 'Your phone' };
+    const wsteps = () => gen ? ['site', 'biz', 'book', 'say', 'team'] : ['site', 'biz', 'book', 'team'];
+    const manualHrs = () => !(gen && gen.hours && $('vo-usehrs').checked);
+    const teamOn = () => $('vo-ton').getAttribute('aria-checked') === 'true';
+    $('vo-ton').onclick = () => { const on = !teamOn(); $('vo-ton').setAttribute('aria-checked', on); $('vo-tset').style.display = on ? '' : 'none'; if (on && !$('vo-tph').value) $('vo-tph').focus(); };
+    $('vo-usehrs').addEventListener('change', () => { if (wiz) $('vo-hred').style.display = manualHrs() ? '' : 'none'; });
     function wgo(name) {
       wiz = name;
       const all = wsteps(), i = all.indexOf(name), on = (id, yes) => { $(id).style.display = yes ? '' : 'none'; };
       $('vo-title').textContent = WT[name][0];
       $('vo-sub').textContent = name === 'biz' && gen ? 'Here is what she found. Fix anything that is wrong.' : WT[name][1];
-      on('vo-site', name === 'site'); on('vo-form', name !== 'site'); on('vo-biz', name === 'biz'); on('vo-book', name === 'book'); on('vo-extra', name === 'say');
-      on('vo-found', name === 'biz' && gen); on('vo-hbox', !!(gen && gen.hours)); on('vo-hred', !(gen && gen.hours)); on('vo-prow', false);
-      on('vo-prow2', false); on('vo-wrow', true); on('vo-wskipb', name !== 'biz');           // the business step can't be skipped
+      on('vo-site', name === 'site'); on('vo-form', name !== 'site'); on('vo-biz', name === 'biz'); on('vo-book', name === 'book'); on('vo-extra', name === 'say'); on('vo-team', name === 'team');
+      on('vo-found', name === 'biz' && gen); on('vo-hbox', !!(gen && gen.hours)); on('vo-hred', manualHrs()); on('vo-prow', false);
+      on('vo-prow2', false); on('vo-wrow', true); on('vo-wskipb', name !== 'biz' && name !== 'book');           // business and hours can't be skipped
       $('vo-err').classList.add('hidden');
       const bar = $('vo-prog');
-      bar.querySelector('i').style.width = Math.round((i + 1) / all.length * 100) + '%';
-      bar.querySelector('span').textContent = 'Step ' + (i + 1) + ' of ' + all.length;
+      bar.innerHTML = all.map((k, n) => '<div class="vo-n ' + (n < i ? 'ok' : n === i ? 'at' : '') + '"><b>' + (n + 1) + '</b><span>' + WN[k] + '</span></div>').join('');
+      bar.setAttribute('aria-valuetext', 'Step ' + (i + 1) + ' of ' + all.length + ': ' + WN[name]);
       bar.setAttribute('aria-valuenow', i + 1); bar.setAttribute('aria-valuemax', all.length);
       const nx = $('vo-next'); nx.disabled = false; nx.textContent = i === all.length - 1 ? 'Finish' : 'Continue';
       veil.scrollTop = 0;
@@ -8852,16 +8779,25 @@ _DP_ONBOARD_JS = """
         if (gen && gen.website) fs.setDoc(fs.doc(db, 'users', uid), { website: gen.website }, { merge: true }).catch(() => {});
       } else if (wiz === 'book') {
         upd = { services: rowsNow() };
-        if (gen && gen.hours) { if ($('vo-usehrs').checked) withZone(upd).hours = gen.hours; }
+        if (!manualHrs()) withZone(upd).hours = gen.hours;
         else {
           const op = $('vo-op').value, cl = $('vo-cl').value;
-          if (days.length && op >= cl) return fail('Closing time has to be after opening time.');
+          if (!days.length) return fail('Pick at least one day you are open.');
+          if (op >= cl) return fail('Closing time has to be after opening time.');
           if (days.length) {
             const h = {}; ['mon', 'tue', 'wed', 'thu', 'fri', 'sat', 'sun'].forEach(d => { h[d] = { open: op, close: cl, closed: days.indexOf(d) === -1 }; });
             withZone(upd).hours = h;
           }
         }
       } else if (wiz === 'say') { const pr = $('vo-prompt').value.trim(); if (pr) upd = { systemPrompt: pr }; }
+      else if (wiz === 'team') {
+        let d = $('vo-tph').value.replace(/[^0-9]/g, ''); if (d.length === 11 && d[0] === '1') d = d.slice(1);
+        const good = /^[2-9][0-9]{9}$/.test(d);
+        if (teamOn() && !good) { fail('Enter a 10-digit US phone number, or turn this off.'); return $('vo-tph').focus(); }
+        upd = { teamOn: teamOn() };
+        if (good) upd.teamPhone = '+1' + d;
+        if (teamOn()) upd.teamWhen = $('vo-twh').value;
+      }
       if (!uid || !fs) return fail('Please sign in again.');
       const b = $('vo-next'); b.disabled = true; b.textContent = 'Saving…';
       try { if (Object.keys(upd).length) { await fs.setDoc(fs.doc(db, 'users', uid), upd, { merge: true }); data = Object.assign({}, data, upd); } }
@@ -8923,7 +8859,7 @@ _DP_ONBOARD_JS = """
         list.innerHTML = '';
         (j.services && j.services.length ? j.services : [{ name: '', minutes: 30 }]).forEach(s => addRow(s.name, s.minutes, false));
         let host = url; try { host = new URL(j.website).hostname.replace(/^www[.]/, ''); } catch (e) {}
-        $('vo-found').textContent = 'Read ' + j.pages + (j.pages === 1 ? ' page' : ' pages') + ' on ' + host + '. The appointment lengths are guesses, so check those.' + (j.hours ? '' : ' We could not find your hours. Set them on the Calendar page.');
+        $('vo-found').textContent = 'Read ' + j.pages + (j.pages === 1 ? ' page' : ' pages') + ' on ' + host + '. The appointment lengths are guesses, so check those.' + (j.hours ? '' : wiz ? ' We could not find your hours, so set them in the next step.' : ' We could not find your hours. Set them on the Calendar page.');
         $('vo-hrow').style.display = j.hours ? '' : 'none';
         $('vo-hrs').textContent = j.hours ? hoursText(j.hours) : '';
         $('vo-usehrs').checked = !!j.hours; $('vo-usepr').checked = true;
@@ -9301,7 +9237,7 @@ _DP_GCAL_JS = """
       document.body.appendChild(veil);
       const form = $('vg-form');
 
-      let weekStart = startOfWeek(new Date()), view = 'week', appts = [], hours = null, slot = 30, plan = 'none';
+      let weekStart = startOfWeek(new Date()), view = window.innerWidth < 640 ? 'list' : 'week', appts = [], hours = null, slot = 30, plan = 'none';
       let selectMode = false; const sel = new Set();          // VG_SELECT
       const CHK = (on, dark) => '<span class="absolute top-1 right-1 w-[18px] h-[18px] rounded-full flex items-center justify-center" style="' +
         (on ? 'background:' + (dark ? '#fff' : '#111') + ';color:' + (dark ? '#111' : '#fff')
@@ -9434,6 +9370,7 @@ _DP_GCAL_JS = """
         render(); requestAnimationFrame(() => { show.style.opacity = '1'; });
       }
       tg.querySelectorAll('.vg-v').forEach(b => b.addEventListener('click', () => setView(b.dataset.v)));
+      if (view === 'list') setTimeout(() => setView('list'), 0);
       requestAnimationFrame(() => movePill(false));
       window.addEventListener('resize', () => movePill(false));
       const fadeWeek = (fn) => { const w = $('vg-week'); w.style.opacity = '0'; setTimeout(() => { fn(); render(); w.style.opacity = '1'; }, 120); };
@@ -11153,7 +11090,8 @@ _HOME_MAIN = r"""<main class="flex-1"><!-- VH_HOME_MARKER -->
         <div class="pb-6"><dt class="text-[18px] font-bold text-[#111111]">Questions get answered</dt><dd class="mt-1 text-[16px] leading-[1.6] text-[#55565B]">Hours, services, location, whatever you've told her. If she doesn't know, she says so and takes a message.</dd></div>
         <div class="py-6"><dt class="text-[18px] font-bold text-[#111111]">Appointments go on your calendar</dt><dd class="mt-1 text-[16px] leading-[1.6] text-[#55565B]">She only offers times you're open and free, and repeats the booking back before she saves it.</dd></div>
         <div class="py-6"><dt class="text-[18px] font-bold text-[#111111]">You get a summary</dt><dd class="mt-1 text-[16px] leading-[1.6] text-[#55565B]">An alert on your device says who called and what they needed. The full conversation is in your call history.</dd></div>
-        <div class="pt-6"><dt class="text-[18px] font-bold text-[#111111]">You choose what happens after hours</dt><dd class="mt-1 text-[16px] leading-[1.6] text-[#55565B]">Take messages, book for later, forward to your phone, or play a closed message.</dd></div>
+        <div class="py-6"><dt class="text-[18px] font-bold text-[#111111]">You choose what happens after hours</dt><dd class="mt-1 text-[16px] leading-[1.6] text-[#55565B]">Take messages, book for later, forward to your phone, or play a closed message.</dd></div>
+        <div class="pt-6"><dt class="text-[18px] font-bold text-[#111111]">You can still pick up</dt><dd class="mt-1 text-[16px] leading-[1.6] text-[#55565B]">Turn on I'm available and your phone rings first. If you don't answer, Solana does. When a caller asks for a person, she can ring you.</dd></div>
       </dl>
     </div>
   </section>
@@ -11250,6 +11188,438 @@ def render_page(path, builder):
             html = html[:a] + _HOME_MAIN + html[b + len("</main>"):]
     return _re_auth.sub(r"Answer every call, 24/7, with Solana.{1,9}the AI\s+receptionist\s+built\s+directly\s+into\s+your\s+business\s+phone\s+system[.]",
                         "Solana answers your calls 24/7, books appointments and takes messages.", html)
+
+
+# ======================= app pages: look and phone layout (VC_APP) =======================
+# Plain CSS on purpose: nothing here needs Assets/site.css to be made again.
+
+_VC_APP_CSS = """
+  <style>
+    /* VC_APP */
+    :root { --ink:#111; --mut:#6b6b70; --line:#ebebea; --soft:#f6f6f5; --peach:#f08a5d; }
+    body.font-inter { font-family:'Plus Jakarta Sans',-apple-system,BlinkMacSystemFont,sans-serif; background:var(--soft); -webkit-font-smoothing:antialiased; }
+    body > main, body > aside + main { background:#fff !important; border:1px solid var(--line) !important; border-radius:18px !important; margin:10px 10px 10px 0; height:auto !important; min-width:0; }
+    main h1 { font-size:26px !important; font-weight:700 !important; letter-spacing:-.025em; color:var(--ink); line-height:1.2; }
+    main h2 { font-weight:700 !important; letter-spacing:-.01em; }
+    main .rounded-3xl { border-radius:18px; border-color:var(--line) !important; box-shadow:none !important; }
+    main .uppercase, #vh-list .uppercase, aside .uppercase { text-transform:none !important; letter-spacing:0 !important; }
+    main input:focus-visible, main textarea:focus-visible, main select:focus-visible, aside input:focus-visible, aside textarea:focus-visible { border-color:#111 !important; box-shadow:0 0 0 3px rgba(17,17,17,.08); }
+    main button:focus-visible, main a:focus-visible, nav a:focus-visible, nav button:focus-visible, .va-row:focus-visible { outline:2px solid #111; outline-offset:2px; }
+    .btn-primary { transition:background-color .15s ease, transform .1s ease; } .btn-primary:active { transform:scale(.98); }
+    #vh-list .bg-black { background:var(--soft) !important; } #vh-list .bg-black svg { color:#111 !important; }
+
+    main > div:has(> #vk-card) { display:flex; flex-direction:column; } #vk-card { order:5; margin-top:8px; }   /* calendar first, hours under it */
+    aside[style*="translateX(100%)"] { box-shadow:none !important; }
+
+    /* sidebar */
+    body > nav { background:transparent !important; border:0 !important; }
+    body > nav .app-bar { display:none; }
+    body > nav .app-tab.bg-gray-200\\/80 { background:#fff !important; box-shadow:0 1px 2px rgba(0,0,0,.06), 0 0 0 1px var(--line); }
+    body > nav .app-tab:not(.bg-gray-200\\/80):hover { background:rgba(0,0,0,.04) !important; }
+    @media (min-width:1200px) {
+      body > nav { width:216px !important; align-items:stretch !important; padding:22px 12px 16px !important; }
+      body > nav > div { align-items:stretch !important; }
+      body > nav > div:first-child > a { display:flex; align-items:center; gap:10px; padding:0 10px; margin-bottom:14px; }
+      body > nav > div:first-child > a::after { content:'Vocallus'; font-size:18px; font-weight:800; letter-spacing:-.03em; color:var(--ink); }
+      body > nav > div:first-child > a img { width:30px; height:30px; }
+      body > nav .app-tab { flex-direction:row !important; justify-content:flex-start !important; gap:12px; padding:10px 12px !important; border-radius:11px; margin-top:2px !important; }
+      body > nav .app-tab svg { margin:0 !important; width:19px; height:19px; } body > nav .app-tab span { font-size:14.5px !important; font-weight:600; letter-spacing:-.005em; }
+      body > nav > div:last-child > * { margin-top:2px !important; }
+      body > nav > div:last-child > a, #vu-acct { width:100% !important; height:auto !important; display:flex; align-items:center; justify-content:flex-start !important; gap:12px; padding:10px 12px !important; border-radius:11px !important; background:transparent !important; font-size:14.5px; font-weight:600; color:#6b7280; }
+      body > nav > div:last-child > a:hover, #vu-acct:hover { background:rgba(0,0,0,.04) !important; color:#111; }
+      body > nav > div:last-child > a::after { content:'Alerts'; } #vu-acct::after { content:'Account'; }
+      body > nav > div:last-child > a > span { top:9px !important; left:25px; right:auto !important; }
+    }
+
+    /* home */
+    .va-head { margin-bottom:20px; } .va-date { font-size:14px; color:var(--mut); margin-bottom:4px; } #banner-line { font-size:15px; color:var(--mut); margin-top:4px; }
+    .va-hero { display:flex; align-items:center; gap:18px; padding:22px 24px; border-radius:18px; margin-bottom:16px; color:var(--ink);
+      background:radial-gradient(120% 220% at 88% -30%, #ffb08a 0%, rgba(255,176,138,0) 58%), radial-gradient(90% 200% at 55% 130%, #ffe3a8 0%, rgba(255,227,168,0) 60%), linear-gradient(100deg,#fdeee6,#ffd9c7); }
+    .va-orb { border-radius:50%; flex-shrink:0; box-shadow:0 4px 14px rgba(150,60,20,.18); }
+    .va-hero-t { flex:1; min-width:0; } .va-hero-l { display:flex; align-items:center; gap:8px; font-size:14px; font-weight:600; color:#5b3a2b; min-height:21px; }
+    .va-hero-n { font-size:26px; font-weight:700; letter-spacing:-.02em; line-height:1.25; }
+    #va-dot { width:8px; height:8px; border-radius:50%; background:transparent; } .va-ok #va-dot { background:#138a43; } .va-off #va-dot { background:#8a5a44; }
+    .va-hero-b { display:flex; gap:8px; flex-shrink:0; }
+    .va-btn { font:600 14px/1 'Plus Jakarta Sans',sans-serif; padding:13px 17px; border-radius:11px; background:rgba(255,255,255,.8); color:#111; white-space:nowrap; transition:background-color .15s ease; } .va-btn:hover { background:#fff; }
+    .va-btn[hidden] { display:none; } .va-dark { background:#111; color:#fff; } .va-dark:hover { background:#2a2a2a; }
+    .va-card { border:1px solid var(--line); border-radius:18px; background:#fff; padding:20px 22px; min-width:0; }
+    .va-stats { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:16px; margin-bottom:16px; }
+    .va-lab { font-size:14px; font-weight:600; color:var(--mut); } .va-big { font-size:32px; font-weight:700; letter-spacing:-.03em; color:var(--ink); line-height:1.2; margin-top:8px; }
+    .va-sub { font-size:13px; color:var(--mut); } .va-stat .va-sub { margin-top:4px; }
+    .va-meter { height:6px; border-radius:6px; background:#efefee; overflow:hidden; margin:8px 0; } #minutes-bar { height:100%; min-width:4px; border-radius:6px; background:var(--peach); transition:width .4s ease; }
+    .va-two { display:grid; grid-template-columns:minmax(0,1.7fr) minmax(0,1fr); gap:16px; margin-bottom:16px; }
+    .va-ch { display:flex; align-items:baseline; justify-content:space-between; gap:14px; margin-bottom:14px; } .va-ch h2 { font-size:17px; color:var(--ink); }
+    .va-ch a { font-size:13.5px; font-weight:600; color:var(--mut); } .va-ch a:hover { color:#111; }
+    .va-chart { position:relative; display:flex; height:190px; border-bottom:1px solid #dcdcda; }
+    .va-col { flex:1; display:flex; flex-direction:column; justify-content:flex-end; align-items:center; border-radius:10px 10px 0 0; } .va-col:hover { background:#f8f8f7; }
+    .va-col span { font-size:13px; font-weight:700; color:var(--ink); margin-bottom:6px; } .va-col i { display:block; width:min(38px,56%); border-radius:6px 6px 0 0; background:#1a1a1a; } .va-now i { background:var(--peach); }
+    .va-days { display:flex; margin-top:9px; font-size:13px; color:var(--mut); } .va-days div { flex:1; text-align:center; } .va-days div:last-child { color:#111; font-weight:700; }
+    .va-none { font-size:14px; color:var(--mut); line-height:1.5; padding:10px 0; } .va-mid { position:absolute; inset:0; display:grid; place-items:center; }
+    .va-next { display:flex; align-items:center; gap:13px; padding:8px; margin:0 -8px; border-radius:12px; } .va-next:hover { background:var(--soft); }
+    .va-tile { width:44px; height:44px; border-radius:11px; background:var(--soft); display:flex; flex-direction:column; align-items:center; justify-content:center; line-height:1.15; flex-shrink:0; }
+    .va-next:hover .va-tile { background:#fff; } .va-tile b { font-size:16px; } .va-tile span { font-size:11px; color:var(--mut); font-weight:600; }
+    .va-grow { flex:1; min-width:0; } .va-t1 { font-size:14.5px; font-weight:600; color:var(--ink); } .va-t2 { font-size:13.5px; color:var(--mut); margin-top:2px; } .va-grow > div { overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+    .va-calls { padding-bottom:10px; } .va-calls .va-ch { align-items:center; margin-bottom:8px; } .va-calls h2 { margin-right:auto; }
+    .va-search { position:relative; } .va-search svg { position:absolute; left:11px; top:10px; width:16px; height:16px; color:#8a8a8e; }
+    .va-search input { width:200px; font-size:14px; padding:8px 12px 8px 34px; border:1px solid var(--line); border-radius:10px; background:#fff; outline:none; }
+    .va-row { display:flex; align-items:center; gap:14px; padding:13px 10px; margin:0 -10px; border-radius:12px; cursor:pointer; } .va-row:hover { background:var(--soft); }
+    .va-ic { width:38px; height:38px; border-radius:50%; background:var(--soft); display:grid; place-items:center; flex-shrink:0; } .va-row:hover .va-ic { background:#fff; } .va-ic svg { width:16px; height:16px; }
+    .va-end { text-align:right; flex-shrink:0; } .va-pill { display:inline-block; font-size:12px; font-weight:600; padding:3px 9px; border-radius:99px; }
+
+    @media (max-width:1000px) { .va-stats { grid-template-columns:1fr 1fr; } .va-two { grid-template-columns:minmax(0,1fr); } }
+
+    /* phones: menu along the bottom, logo + bell + account along the top */
+    @media (max-width:767px) {
+      body.font-inter { display:block; height:auto; min-height:100dvh; overflow:visible; background:#fff; padding:56px 0 calc(74px + env(safe-area-inset-bottom)); }
+      html.vo-open body.font-inter { overflow:hidden; }
+      body > nav { view-transition-name:none !important; position:static !important; display:block !important; width:0 !important; height:0; padding:0 !important; }
+      body > nav::before { content:''; position:fixed; z-index:40; top:0; left:0; right:0; height:56px; background:rgba(255,255,255,.94); border-bottom:1px solid var(--line); }
+      body > nav > div:first-child > a { position:fixed; z-index:41; top:12px; left:16px; margin:0; display:flex; align-items:center; gap:9px; }
+      body > nav > div:first-child > a img { width:30px; height:30px; } body > nav > div:first-child > a::after { content:'Vocallus'; font-size:18px; font-weight:800; letter-spacing:-.03em; color:#111; }
+      body > nav > div:first-child > div { position:fixed; z-index:41; left:0; right:0; bottom:0; width:auto !important; flex-direction:row !important; padding:6px 4px calc(6px + env(safe-area-inset-bottom)); background:rgba(255,255,255,.96); border-top:1px solid var(--line); }
+      body > nav .app-tab { flex:1; margin:0 !important; padding:7px 0 !important; } body > nav .app-tab.bg-gray-200\\/80 { box-shadow:none; background:var(--soft) !important; } body > nav .app-tab span { font-size:11px !important; font-weight:600; }
+      body > nav > div:last-child { position:fixed; z-index:41; top:8px; right:12px; width:auto !important; flex-direction:row !important; gap:4px; } body > nav > div:last-child > * { margin:0 !important; }
+      body > nav > div:last-child > a, #vu-acct { width:40px; height:40px; display:grid; place-items:center; }
+      body > main, body > aside + main { margin:0; border:0 !important; border-radius:0 !important; overflow:visible !important; }
+      body > aside.w-\\[320px\\] { width:100%; border:0; border-top:1px solid var(--line); background:#fff; } body > aside .overflow-y-auto { overflow:visible; }
+      main .px-8 { padding-left:16px !important; padding-right:16px !important; } main .py-8 { padding-top:20px !important; padding-bottom:28px !important; } main .p-7, main .p-6 { padding:18px !important; }
+      main h1 { font-size:24px !important; }
+      input:not([type=time]):not([type=checkbox]):not([type=radio]), textarea { font-size:16px !important; }
+      #va-pop { left:12px !important; right:12px; width:auto; bottom:calc(84px + env(safe-area-inset-bottom)) !important; } #va-toast { left:12px !important; bottom:calc(84px + env(safe-area-inset-bottom)); }
+      #demo-banner, #paid-banner { bottom:calc(84px + env(safe-area-inset-bottom)); }
+      .va-hero { flex-wrap:wrap; padding:18px; gap:14px; } .va-hero-n { font-size:23px; } .va-hero-b { width:100%; } .va-btn { flex:1; text-align:center; }
+      .va-stats, .va-two { gap:10px; margin-bottom:10px; } .va-hero { margin-bottom:10px; } .va-card { padding:16px; } .va-big { font-size:27px; margin-top:4px; } .va-chart { height:150px; }
+      .va-search input { width:150px; font-size:14px !important; } .va-end .va-t2 { font-size:12px; } .va-row { align-items:flex-start; } .va-row .va-grow .va-t2 { white-space:normal; display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; }
+      .vh-btn { padding-left:14px !important; padding-right:14px !important; white-space:nowrap; }
+      #vk-days > div { padding-left:12px; padding-right:10px; gap:10px; } #vg-cal .ml-auto.flex { margin-left:0; width:100%; flex-wrap:wrap; } #vg-cal .ml-auto.flex > button { padding-left:12px; padding-right:12px; } #vg-cal .vg-v { padding-left:12px; padding-right:12px; }
+      #vk-card { padding:14px !important; } #vk-days > div > div:first-child { width:74px; font-size:13px; } #vk-days .vk-tog { zoom:.9; } #vk-days .vk-open { gap:5px; } #vk-days input { padding:6px 4px; font-size:12px !important; min-width:0; flex:1; } #vk-days input::-webkit-calendar-picker-indicator { display:none; }
+    }
+    @media (prefers-reduced-motion:reduce) { #minutes-bar, .btn-primary { transition:none; } }
+  </style>
+"""
+
+_VC_HERO_JS = """
+  <script>
+    /* VC_HERO_MARKER */
+    (function () {
+      var num = document.getElementById('right-number'), plan = document.getElementById('right-plan'), name = document.getElementById('right-agent-name');
+      var box = document.getElementById('va-hero'), copy = document.getElementById('va-copy'), cta = document.getElementById('va-cta');
+      if (!box) return;
+      function set(id, t) { document.getElementById(id).textContent = t; }
+      function paint() {
+        var n = num.textContent, who = name.textContent || 'Solana', paid = plan.textContent && plan.textContent !== 'None';
+        if (!n) return;
+        var has = n !== 'None';
+        box.className = 'va-hero ' + (has && paid ? 'va-ok' : 'va-off');
+        set('va-state', has && paid ? who + ' is ready for calls' : has ? 'Phone calls need a plan' : who + ' isn\\u2019t taking calls yet');
+        set('va-num', has ? n : paid ? 'Pick your phone number' : 'Choose a plan to get a number');
+        copy.hidden = !has;
+        cta.textContent = has && paid ? 'Test ' + who : paid ? 'Get a number' : 'See plans';
+        cta.href = has && paid ? 'solana.html' : paid ? 'dashboard.html#number' : 'pricing.html';
+      }
+      new MutationObserver(paint).observe(num.parentNode, { childList: true, characterData: true, subtree: true });
+      copy.addEventListener('click', function () {
+        navigator.clipboard.writeText(num.textContent).then(function () { copy.textContent = 'Copied'; setTimeout(function () { copy.textContent = 'Copy number'; }, 1200); });
+      });
+    })();
+  </script>
+"""
+
+# ======================= "I'm available": your phone rings first (VC_TEAM) =======================
+
+_VC_TEAM_JS = """
+  <style>
+    #vt { border: 1px solid var(--line); border-radius: 18px; margin-bottom: 16px; background: #fff; overflow: hidden; } #vt.on { border-color: #138a43; }
+    #vt-top { display: flex; align-items: center; gap: 18px; width: 100%; padding: 18px 24px; text-align: left; } #vt-top > span:first-child { flex: 1; min-width: 0; }
+    #vt-top strong { display: block; font-size: 18px; font-weight: 700; letter-spacing: -.01em; color: var(--ink); } #vt-top small { display: block; font-size: 14.5px; line-height: 1.5; color: var(--mut); margin-top: 2px; }
+    #vt .vt-sw { position: relative; width: 60px; height: 35px; border-radius: 99px; background: #cfcfd3; flex-shrink: 0; transition: background .2s; } #vt .vt-sw::after { content: ''; position: absolute; top: 3px; left: 3px; width: 29px; height: 29px; border-radius: 50%; background: #fff; box-shadow: 0 1px 3px rgba(0,0,0,.25); transition: transform .2s cubic-bezier(.4,0,.2,1); }
+    #vt [aria-checked="true"] .vt-sw { background: #138a43; } #vt [aria-checked="true"] .vt-sw::after { transform: translateX(25px); }
+    #vt-set { display: flex; flex-wrap: wrap; gap: 14px; padding: 2px 24px 18px; } #vt-set[hidden] { display: none; } #vt-set label { font-size: 13px; font-weight: 600; color: var(--mut); }
+    #vt-set input, #vt-set select { display: block; margin-top: 5px; height: 42px; border: 1px solid #dcdcda; border-radius: 10px; padding: 0 12px; font: 500 15px 'Plus Jakarta Sans',sans-serif; color: var(--ink); background: #fff; }
+    #vt-ph { width: 180px; } #vt-cus { display: flex; gap: 10px; } #vt-cus[hidden] { display: none; } #vt-msg { flex-basis: 100%; font-size: 13.5px; line-height: 1.55; color: var(--mut); } #vt-msg.bad { color: #c81e1e; font-weight: 600; }
+    @media (max-width: 767px) { #vt { margin-bottom: 10px; } #vt-top { padding: 16px; } #vt-set { padding: 0 16px 16px; } #vt-ph, #vt-set select, #vt-set label { width: 100%; } #vt-cus { width: 100%; } }
+  </style>
+  <script type="module">
+    /* VC_TEAM_MARKER */
+    const hero = document.getElementById('va-hero');
+    if (hero) {
+      const $ = (id) => document.getElementById(id), box = document.createElement('section');
+      box.id = 'vt';
+      box.innerHTML = '<button id="vt-top" type="button" role="switch" aria-checked="false"><span><strong>I’m available</strong><small id="vt-say">Loading</small></span><span class="vt-sw"></span></button>' +
+        '<div id="vt-set" hidden><label>Phone to ring<input id="vt-ph" type="tel" autocomplete="tel" placeholder="(555) 123-4567"></label>' +
+        '<label>When<select id="vt-wh"><option value="open">My business hours</option><option value="custom">Hours I pick</option><option value="always">Any time</option></select></label>' +
+        '<div id="vt-cus" hidden><label>From<input id="vt-fr" type="time" value="09:00"></label><label>To<input id="vt-to" type="time" value="17:00"></label></div>' +
+        '<p id="vt-msg" role="status"></p></div>';
+      hero.insertAdjacentElement('afterend', box);
+      let d = null, uid = null, fs = null, db = null, auth = null, wantOn = false;
+      const ten = (v) => { let x = String(v || '').replace(/[^0-9]/g, ''); if (x.length === 11 && x[0] === '1') x = x.slice(1); return /^[2-9][0-9]{9}$/.test(x) ? x : ''; };
+      const nice = (v) => { const x = ten(v); return x ? '(' + x.slice(0, 3) + ') ' + x.slice(3, 6) + '-' + x.slice(6) : ''; };
+      const mins = (t) => { const p = String(t).split(':').map(Number); return p[0] * 60 + p[1]; };
+      function inHours() {                          // same rule as the phone server
+        if (d.teamWhen === 'always') return true;
+        const p = Object.fromEntries(new Intl.DateTimeFormat('en-US', { timeZone: d.timezone || 'America/Chicago', hour12: false, weekday: 'short', hour: '2-digit', minute: '2-digit' }).formatToParts(new Date()).map(x => [x.type, x.value]));
+        const now = (Number(p.hour) % 24) * 60 + Number(p.minute);
+        if (d.teamWhen === 'custom') { const a = mins(d.teamFrom || '09:00'), b = mins(d.teamTo || '17:00'); return a <= b ? now >= a && now < b : now >= a || now < b; }
+        const day = p.weekday.toLowerCase(), h = d.hours ? d.hours[day] : { open: '09:00', close: '17:00', closed: day === 'sat' || day === 'sun' };
+        return !!(h && !h.closed && now >= mins(h.open) && now < mins(h.close));
+      }
+      function msg(t, bad) { $('vt-msg').textContent = t; $('vt-msg').className = bad ? 'bad' : ''; }
+      function paint() {
+        const on = d.teamOn === true && !!ten(d.teamPhone), same = ten(d.teamPhone) && ten(d.teamPhone) === ten(d.forwardingFrom), show = on || wantOn;
+        box.classList.toggle('on', on); $('vt-top').setAttribute('aria-checked', show);
+        $('vt-say').textContent = !show ? 'Off. Solana answers every call. Turn this on to have your phone ring first.'
+          : !on ? 'Add your phone number to turn this on.'
+          : !inHours() ? 'On, but it is outside the hours you picked. Solana is answering for now.'
+          : same ? 'On. Solana rings your phone when a caller asks for a person.'
+          : 'On. Your phone rings first. Solana answers if you don’t pick up in about 4 rings.';
+        $('vt-set').hidden = !show;
+        if (document.activeElement !== $('vt-ph')) $('vt-ph').value = nice(d.teamPhone) || $('vt-ph').value;
+        $('vt-wh').value = ['open', 'custom', 'always'].indexOf(d.teamWhen) !== -1 ? d.teamWhen : 'open';
+        $('vt-cus').hidden = $('vt-wh').value !== 'custom';
+        [['vt-fr', d.teamFrom || '09:00'], ['vt-to', d.teamTo || '17:00']].forEach(x => { if (document.activeElement !== $(x[0])) $(x[0]).value = x[1]; });
+        if (on) msg(same ? 'This is the phone that forwards to Solana, so it already rings before she does.' : 'When you pick up, press 1 to take the call. Calls you take use your plan minutes too.');
+      }
+      async function save(o) {
+        if (!uid) return;
+        try { await fs.updateDoc(fs.doc(db, 'users', uid), o); } catch (e) { msg('Could not save: ' + e.message, true); paint(); }
+      }
+      $('vt-top').onclick = () => {
+        if (!d) return;
+        const on = d.teamOn === true && !!ten(d.teamPhone);
+        if (on || wantOn) { wantOn = false; msg(''); if (on) return save({ teamOn: false }); return paint(); }
+        if (ten(d.teamPhone)) return save({ teamOn: true, teamWhen: d.teamWhen || 'open' });
+        wantOn = true; paint(); $('vt-ph').focus();
+      };
+      function phone() {
+        const v = ten($('vt-ph').value);
+        if (!v) { if ($('vt-ph').value.trim() || !wantOn) msg('Enter a 10-digit US phone number.', true); return; }
+        if (v === ten(d.phoneNumber)) return msg('That is your Solana number. Use your own phone.', true);
+        if (v === ten(d.teamPhone) && d.teamOn) return;
+        wantOn = false; save({ teamPhone: '+1' + v, teamOn: true, teamWhen: $('vt-wh').value });
+      }
+      $('vt-ph').addEventListener('change', phone);
+      $('vt-ph').addEventListener('input', () => { const x = $('vt-ph').value.replace(/[^0-9]/g, ''); if (x.length === 10 && x[0] !== '1') phone(); });
+      $('vt-wh').onchange = () => { $('vt-cus').hidden = $('vt-wh').value !== 'custom'; save({ teamWhen: $('vt-wh').value }); };
+      ['vt-fr', 'vt-to'].forEach(id => { $(id).onchange = () => {
+        if (!$('vt-fr').value || !$('vt-to').value) return;
+        if ($('vt-fr').value === $('vt-to').value) return msg('The two times can’t be the same.', true);
+        save({ teamFrom: $('vt-fr').value, teamTo: $('vt-to').value });
+      }; });
+      setInterval(() => { if (d && !wantOn) paint(); }, 60000);
+      try {
+""" + _DP_FB + """
+        const { getAuth, onAuthStateChanged } = await import("https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js");
+        fs = await import("https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js");
+        db = fs.getFirestore(app); auth = getAuth(app);
+        onAuthStateChanged(auth, (user) => {
+          if (!user) return;
+          uid = user.uid;
+          fs.onSnapshot(fs.doc(db, 'users', uid), (snap) => { d = snap.exists() ? snap.data() : {}; paint(); }, () => {});
+        });
+      } catch (e) { console.error(e); }
+    }
+  </script>
+"""
+
+# ======================= Solana page: what she asks before booking (VC_ASK) =======================
+
+_VC_ASK_JS = """
+  <script type="module">
+    /* VC_ASK_MARKER */
+    const prompt = document.getElementById('system-prompt'), at = prompt && prompt.parentElement;
+    if (at) {
+      const $ = (id) => document.getElementById(id), box = document.createElement('div');
+      const f = 'w-full rounded-xl border border-gray-200 px-3.5 py-2.5 text-[13.5px] leading-[1.5] focus:outline-none focus:border-gray-400 bg-white', l = 'block text-[12.5px] text-gray-500 mb-1 mt-3';
+      box.innerHTML = '<div class="text-[13px] font-semibold text-gray-700">Before she books</div>' +
+        '<p class="text-[12px] text-gray-400 mt-0.5">Solana always gets their full name and the right phone number.</p>' +
+        '<label class="' + l + '" for="vq-ad">Ask for their address</label><select id="vq-ad" class="' + f + '"><option value="auto">Only when the job is at their place</option><option value="always">Always</option><option value="never">Never</option></select>' +
+        '<label class="flex items-center gap-2.5 text-[13.5px] text-gray-800 mt-3 cursor-pointer"><input id="vq-em" type="checkbox" class="w-4 h-4 accent-black">Ask for their email</label>' +
+        '<label class="' + l + '" for="vq-ex">Anything else to ask?</label><textarea id="vq-ex" rows="2" maxlength="300" placeholder="What is leaking, and is the water off?" class="' + f + '" style="resize:vertical"></textarea>' +
+        '<label class="' + l + '" for="vq-nx">What happens after they book?</label><textarea id="vq-nx" rows="2" maxlength="300" placeholder="Mike will call you when he is on the way." class="' + f + '" style="resize:vertical"></textarea>' +
+        '<p id="vq-st" role="status" class="text-[12px] text-gray-400 mt-1.5" style="min-height:18px"></p>';
+      at.parentNode.insertBefore(box, at);
+      let d = null, uid = null, fs = null, db = null, auth = null, t = null;
+      const M = [['vq-ad', 'askAddress', 'value', 'auto'], ['vq-em', 'askEmail', 'checked', false], ['vq-ex', 'askExtra', 'value', ''], ['vq-nx', 'bookingNext', 'value', '']];
+      function paint() { M.forEach(m => { if (document.activeElement !== $(m[0])) $(m[0])[m[2]] = d[m[1]] == null ? m[3] : d[m[1]]; }); }
+      async function save() {
+        clearTimeout(t);
+        if (!uid || !d) return;
+        const o = {}; M.forEach(m => { let v = $(m[0])[m[2]]; if (typeof v === 'string') v = v.trim(); if (v !== (d[m[1]] == null ? m[3] : d[m[1]])) o[m[1]] = v; });
+        if (!Object.keys(o).length) return;
+        try { await fs.updateDoc(fs.doc(db, 'users', uid), o); $('vq-st').textContent = 'Saved. Used on your next call.'; } catch (e) { $('vq-st').textContent = 'Could not save: ' + e.message; }
+      }
+      M.forEach(m => { $(m[0]).addEventListener('change', save); $(m[0]).addEventListener('input', () => { clearTimeout(t); t = setTimeout(save, 1200); }); });
+      try {
+""" + _DP_FB + """
+        const { getAuth, onAuthStateChanged } = await import("https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js");
+        fs = await import("https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js");
+        db = fs.getFirestore(app); auth = getAuth(app);
+        onAuthStateChanged(auth, (user) => {
+          if (!user) return;
+          uid = user.uid;
+          fs.onSnapshot(fs.doc(db, 'users', uid), (snap) => { d = snap.exists() ? snap.data() : {}; paint(); }, () => {});
+        });
+      } catch (e) { console.error(e); }
+    }
+  </script>
+"""
+
+# ======================= Number page: move a number to Vocallus (VC_PORT) =======================
+
+_VC_PORT_JS = """
+  <script type="module">
+    /* VC_PORT_MARKER */
+    const panel = document.getElementById('panel-number');
+    if (panel) {
+      const $ = (id) => document.getElementById(id), box = document.createElement('section');
+      box.className = 'bg-white rounded-3xl border border-gray-100 p-6 sm:p-8 mt-6'; box.hidden = true; panel.appendChild(box);
+      const f = 'w-full rounded-xl border border-gray-200 px-4 py-3 text-[15px] focus:outline-none focus:border-gray-400 bg-white';
+      const nice = (v) => { const x = String(v || '').replace(/[^0-9]/g, '').slice(-10); return '(' + x.slice(0, 3) + ') ' + x.slice(3, 6) + '-' + x.slice(6); };
+      const H = '<h2 class="text-[18px] text-gray-900 mb-1">Move your number to Vocallus</h2>';
+      let d = null, uid = null, fs = null, db = null, auth = null, last = '', open = false;
+      const field = (id, label, ph, more) => '<div><label for="' + id + '" class="block text-[13px] font-semibold text-gray-700 mb-1.5">' + label + '</label><input id="' + id + '" class="' + f + '" placeholder="' + ph + '" ' + (more || '') + '></div>';
+      function paint() {
+        const p = d.portRequest || {}, paid = d.plan === 'pro' || d.plan === 'max', key = [paid, p.status, p.phone, open].join();
+        box.hidden = !paid;
+        if (!paid || key === last) return;
+        last = key;
+        if (p.status === 'requested' || p.status === 'submitted' || p.status === 'done') {
+          box.innerHTML = H + '<p class="text-[14.5px] text-gray-600 leading-[1.6]"></p>';
+          box.lastChild.textContent = p.status === 'done' ? nice(p.phone) + ' is on Vocallus now. You can cancel your old phone plan if you no longer need it.'
+            : p.status === 'submitted' ? nice(p.phone) + ' is being moved. This can take a few weeks. Keep your old phone plan until it is finished, or you could lose the number.'
+            : 'We got your request for ' + nice(p.phone) + '. We will email you for a recent phone bill to prove it is yours. Keep your old phone plan for now.';
+          return;
+        }
+        box.innerHTML = H + '<p class="text-[14px] text-gray-600 leading-[1.6]">' + (p.status === 'problem' ? '<b>Your last request could not be finished.</b> Check your details and try again. ' : '') + 'Your number leaves your old phone company and lives here for good. It can take a few weeks. Most people don’t need this: call forwarding is faster and keeps your phone the way it is.</p>' +
+          (!open ? '<button id="vm-open" type="button" class="mt-4 px-4 py-2.5 rounded-xl border border-gray-200 text-[14px] font-semibold hover:bg-gray-50">Move my number</button>' :
+          '<form id="vm-form" class="grid sm:grid-cols-2 gap-4 mt-5" novalidate>' + field('vm-ph', 'Number to move', '(555) 123-4567', 'type="tel" autocomplete="tel"') + field('vm-ca', 'Phone company now', 'Verizon') + field('vm-na', 'Name on the phone bill', 'Ace Plumbing LLC') + field('vm-ad', 'Address on the phone bill', '123 Main St, Spring, TX 77373', 'autocomplete="street-address"') +
+            '<label class="sm:col-span-2 flex items-start gap-2.5 text-[14px] text-gray-800 leading-[1.5] cursor-pointer"><input id="vm-ok" type="checkbox" class="mt-0.5 w-4 h-4 accent-black flex-shrink-0">This number is mine, and I want to move it. When it moves, my old phone company stops service on it.</label>' +
+            '<div class="sm:col-span-2 flex items-center gap-3 flex-wrap"><button id="vm-go" class="btn-primary px-5 py-3 rounded-xl font-semibold text-[14px]">Send request</button><span id="vm-er" role="status" class="text-[13.5px] font-semibold text-red-600"></span></div></form>');
+        if (!open) { $('vm-open').onclick = () => { open = true; paint(); $('vm-ph').focus(); }; return; }
+        $('vm-ph').value = d.forwardingFrom ? nice(d.forwardingFrom) : ''; $('vm-na').value = d.company || '';
+        $('vm-form').onsubmit = async (e) => {
+          e.preventDefault();
+          const go = $('vm-go'), er = $('vm-er'); go.disabled = true; go.textContent = 'Checking'; er.textContent = '';
+          try {
+            const tok = await auth.currentUser.getIdToken();
+            let r; try { r = await fetch('https://site--vocallus-bridge--y2bwrgfqb8qs.code.run/api/numbers/port', { method: 'POST', headers: { Authorization: 'Bearer ' + tok, 'Content-Type': 'application/json' },
+              body: JSON.stringify({ phone: $('vm-ph').value, carrier: $('vm-ca').value, name: $('vm-na').value, address: $('vm-ad').value, agree: $('vm-ok').checked }) }); } catch (x) { throw new Error('Could not reach Vocallus. Try again.'); }
+            const j = await r.json().catch(() => ({})); if (!r.ok) throw new Error(j.error || 'Something went wrong. Try again.');
+            open = false;
+          } catch (x) { er.textContent = x.message; }
+          go.disabled = false; go.textContent = 'Send request';
+        };
+      }
+      try {
+""" + _DP_FB + """
+        const { getAuth, onAuthStateChanged } = await import("https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js");
+        fs = await import("https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js");
+        db = fs.getFirestore(app); auth = getAuth(app);
+        onAuthStateChanged(auth, (user) => {
+          if (!user) return;
+          uid = user.uid;
+          fs.onSnapshot(fs.doc(db, 'users', uid), (snap) => { d = snap.exists() ? snap.data() : {}; paint(); }, () => {});
+        });
+      } catch (e) { console.error(e); }
+    }
+  </script>
+"""
+
+# ======================= Privacy + Terms (VC_LEGAL) =======================
+# First drafts in plain English. Have a lawyer read them before you rely on them.
+
+_LEGAL_DATE = "December 28, 2026"
+_LEGAL = [
+    ("Pages/privacy.html", "Privacy Policy", "What Vocallus collects, why, who helps us run it, and how to delete it.", [
+        ("p", "This policy covers vocallus.com and the Vocallus phone service. We run a phone receptionist for businesses. That means we handle two kinds of information: details about our customers (the businesses), and details about the people who call them."),
+        ("h2", "What we collect from customers"),
+        ("ul", ["Your name, email and sign-in details.", "Your business details: name, website, services, hours, phone numbers and what you want Solana to say.",
+                "Your plan and payment status. Card numbers go straight to Stripe. We never see or store them.",
+                "If you add your own AI key, we store it so your calls can use it."]),
+        ("h2", "What we collect from callers"),
+        ("ul", ["Their phone number, and the time and length of the call.", "What was said, as text, plus a short summary.",
+                "Anything they give Solana to book or leave a message, such as a name, address or email."]),
+        ("p", "Call audio is passed to our AI provider while the call is happening. We do not keep a recording of it. We keep the written version."),
+        ("p", "When you call a business that uses Vocallus, that business decides how your information is used. Please contact them first with questions about your call."),
+        ("h2", "How we use it"),
+        ("ul", ["To answer calls, book appointments, take messages and show the business its call history.", "To bill for plans, send alerts you turn on, and give support.", "To keep the service working and stop abuse."]),
+        ("p", "We do not sell personal information, and we do not use it for advertising."),
+        ("h2", "Companies that help us run Vocallus"),
+        ("ul", ["Google: sign-in, database, alerts and AI.", "OpenAI: AI for calls, only if a customer picks it.", "Twilio: phone numbers and calls.", "Stripe: payments.", "Netlify and Northflank: hosting."]),
+        ("p", "They get only what they need to do their job, and they have their own privacy policies. We may also share information if the law requires it."),
+        ("h2", "How long we keep it"),
+        ("p", "We keep account and call information while your account is open. You can delete your account from the dashboard at any time. That erases your calls, calendar and settings from our database. Stripe and Twilio keep some records longer because of tax and phone laws."),
+        ("h2", "Your choices"),
+        ("p", "You can ask to see, fix or delete your information by emailing hello@vocallus.com. Depending on where you live, the law may give you more rights, and we will respect them."),
+        ("h2", "Storage in your browser"),
+        ("p", "We use your browser's storage to keep you signed in and remember simple settings. We do not use advertising cookies."),
+        ("h2", "Security"),
+        ("p", "Information is encrypted while it travels between you and us. Each customer can only see their own calls. No system is perfectly safe, so please use a strong password and tell us right away if something looks wrong."),
+        ("h2", "Health information and children"),
+        ("p", "Vocallus is not set up for HIPAA. Do not use it to collect medical details. The service is for businesses and is not meant for children under 13."),
+        ("h2", "Changes"),
+        ("p", "If we change this policy, we will update this page and the date at the top. Questions? Email hello@vocallus.com."),
+    ]),
+    ("Pages/terms.html", "Terms of Service", "The rules for using Vocallus: plans, billing, calls and what each of us is responsible for.", [
+        ("p", "These terms are the agreement between you and Vocallus. By making an account or using the service, you agree to them. If you sign up for a business, you confirm you are allowed to do that. You must be at least 18."),
+        ("h2", "What Vocallus does"),
+        ("p", "Solana is an AI receptionist. She answers calls to your Vocallus number, answers questions using what you give her, books appointments, takes messages and can ring your phone. AI can make mistakes. Check your bookings and messages, and keep your business details up to date."),
+        ("h2", "Not for emergencies"),
+        ("p", "Vocallus can't call 911 and should not be the only way to reach you in an emergency."),
+        ("h2", "Plans and billing"),
+        ("ul", ["Plans are billed each month until you cancel. The current prices are on the pricing page.", "Each plan includes a set number of call minutes a month. Each call counts in whole minutes. Calls that ring through to you count too.",
+                "When your minutes run out, calls go to your backup number if you set one. If not, callers hear a short message.",
+                "You can cancel any time by deleting your account in the dashboard or emailing hello@vocallus.com. Payments already made are not refunded unless the law says so.",
+                "If you use your own AI key, that company bills you separately."]),
+        ("h2", "Phone numbers"),
+        ("p", "If you delete a number or your account, a number we gave you is released and you may not get it back. If you ask us to move your own number here, you confirm it is yours. Keep your old phone plan until the move is finished."),
+        ("h2", "Your responsibilities"),
+        ("ul", ["Follow the laws that apply to your business and your calls. Some places require you to tell callers that they are talking to an AI, or that a call is being written down. That is your job, and you can add it to what Solana says.",
+                "Do not use Vocallus for spam, scams, harassment, or anything illegal.", "Do not use it to collect card numbers, medical details or other very sensitive information.",
+                "Do not try to break, copy or overload the service.", "Keep your sign-in private."]),
+        ("h2", "Your content"),
+        ("p", "Your business details and call history are yours. You let us use them only to run the service for you."),
+        ("h2", "Ending service"),
+        ("p", "You can stop any time. We may pause or close an account that breaks these terms, does not pay, or puts others at risk. When it is fair to do so, we will warn you first."),
+        ("h2", "No promises of perfection"),
+        ("p", "We work hard to keep Vocallus running, but it is provided as is. We can't promise it will never go down, miss a call or make a mistake. As far as the law allows, we are not responsible for lost profits or lost business, and the most we would owe you is what you paid us in the 3 months before the problem."),
+        ("h2", "Changes"),
+        ("p", "We may update these terms. If a change matters, we will post it here and tell you by email or in the dashboard. Using Vocallus after that means you accept it. Questions? Email hello@vocallus.com."),
+    ]),
+]
+
+
+def _legal_page(item):
+    path, title, lead, blocks = item
+
+    def build(ctx):
+        html = _art_blocks(blocks).replace(">Security</h2>", ' id="security">Security</h2>')
+        body = page_hero(title, lead) + (
+            '\n<section class="bg-white"><div class="max-w-[1400px] mx-auto px-6 lg:px-12 pb-16 lg:pb-24"><article class="max-w-[760px]">'
+            '<p class="text-[13px] text-[#8a8b91]">Last updated ' + _LEGAL_DATE + '</p><div class="mt-8">' + html + '</div></article></div></section>\n')
+        return title, lead, body, ""
+    return build
+
+
+for _l in _LEGAL:
+    if not any(p == _l[0] for p, _ in PAGES):
+        PAGES.append((_l[0], _legal_page(_l)))
+
+
+_prev_rp_app = render_page
+
+
+def render_page(path, builder):
+    html = _prev_rp_app(path, builder)
+    if path.split("/")[-1] in _APP_NAMES_AUTH:
+        html = html.replace("</head>", _VC_APP_CSS + "</head>", 1)
+        if path.endswith("dashboard.html"):
+            i = html.rfind("</body>")
+            html = html[:i] + _VC_HERO_JS + _VC_TEAM_JS + _VC_PORT_JS + html[i:]
+        if path.endswith("solana.html"):
+            i = html.rfind("</body>")
+            html = html[:i] + _VC_ASK_JS + html[i:]
+    return html
 
 
 # ======================= Speed: ready-made styles, no blocking scripts, loading logo (VC_FAST) =======================

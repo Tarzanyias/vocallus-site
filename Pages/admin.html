@@ -63,6 +63,7 @@ td .sub{display:block}
     <h2>Is everything online?</h2><div class="panel" id="svc"></div>
     <h2>Customers</h2><ul class="plans" id="plans"></ul><div class="panel wrap" id="cust"></div>
     <h2>Phone numbers</h2><div class="panel" id="nums"></div>
+    <div id="portbox"><h2>Numbers to move here</h2><div class="panel" id="ports"></div></div>
   </div>
 </main>
 <script type="module">
@@ -103,7 +104,23 @@ function draw(d) {
     (x.ok ? (x.owner ? 'Belongs to ' + esc(x.owner) : 'Not linked to any customer') : 'Calls go to the wrong server. Fix the address in Twilio.') + '</span><span></span></div>').join('') : '<p style="padding:6px 20px" class="sub">No numbers yet.</p>';
   $('money').hidden = false; $('body').hidden = false; $('msg').hidden = true;
   [...$('body').children].forEach(e => { e.hidden = false; });
+  const P = d.ports || [];
+  $('portbox').hidden = !P.length;
+  $('ports').innerHTML = P.map(p => '<div style="padding:18px 20px;border-top:1px solid var(--line)"><strong class="num">' + esc(tel(p.phone)) + '</strong> <span class="tag">' + (p.status === 'submitted' ? 'Being moved' : p.status === 'problem' ? 'Problem' : 'New request') + '</span>' +
+    '<p class="sub" style="margin:6px 0 12px">' + esc([p.company, p.name, p.carrier, p.address, p.email].filter(Boolean).join(' | ')) + (p.needsPin ? '<br>Their phone company needs an account number and PIN. Ask for those only when you fill in the Twilio form.' : '') + '</p>' +
+    '<p style="margin:0 0 12px">1. Email them for a phone bill from the last 30 days. 2. Start the move in <a href="https://console.twilio.com/us1/develop/phone-numbers/port-host/portability-check" target="_blank" rel="noopener">Twilio</a>. 3. When Twilio says it is finished, press the last button.</p>' +
+    '<div class="acts" style="flex-wrap:wrap" data-uid="' + esc(p.uid) + '"><button data-st="submitted">I started it in Twilio</button><button data-st="problem">There is a problem</button><button data-st="done" class="k" style="padding:9px 16px">It finished, connect it</button></div><p class="sub" role="status" style="margin:8px 0 0"></p></div>').join('');
 }
+document.addEventListener('click', async (e) => {
+  const b = e.target.closest('[data-st]'); if (!b) return;
+  const row = b.parentElement, say = row.nextElementSibling; b.disabled = true; say.textContent = 'Saving';
+  try {
+    const r = await fetch(API + '/api/admin/port', { method: 'POST', headers: { Authorization: 'Bearer ' + await user.getIdToken(), 'Content-Type': 'application/json' }, body: JSON.stringify({ uid: row.dataset.uid, status: b.dataset.st }) });
+    const j = await r.json().catch(() => ({})); if (!r.ok) throw new Error(j.error || 'That did not work. Try again.');
+    if (j.old) { say.textContent = 'Connected. Their old Solana number ' + tel(j.old) + ' is still on your Twilio bill. Release it there when you are sure.'; return; }
+    load();
+  } catch (x) { say.textContent = x.message; b.disabled = false; }
+});
 async function down() {
   let site = false; try { site = (await fetch('/', { cache: 'no-store' })).ok; } catch (e) {}
   $('head').textContent = 'The phone server is offline'; $('when').textContent = 'Calls are not being answered right now. Trying again every minute.';
