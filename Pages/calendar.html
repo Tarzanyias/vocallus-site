@@ -1419,7 +1419,7 @@
         const firstSnap = (ref) => new Promise((res) => { let un = null; un = onSnapshot(ref, (x) => { res(x.exists() ? x.data() : {}); setTimeout(() => un && un(), 0); }, () => res({})); });
 
         const auth = getAuth(app), db = getFirestore(app);
-        let uid = null, myNumber = '';
+        let uid = null, myNumber = '', bizLine = '';
 
         onAuthStateChanged(auth, async (user) => {
           if (!user) return;
@@ -1435,6 +1435,7 @@
           tz = d.timezone || Intl.DateTimeFormat().resolvedOptions().timeZone || 'America/Chicago';
           mode = ['message', 'book', 'forward', 'closed'].includes(d.afterHours) ? d.afterHours : 'message';
           myNumber = d.phoneNumber || '';
+          bizLine = e164(d.forwardingFrom || '');
           $('vk-len').value = String(d.appointmentLength || 30);
           if (![...$('vk-len').options].some(o => o.selected)) $('vk-len').value = '30';
           $('vk-fwd').value = d.afterHoursForward ? fmtPhone(d.afterHoursForward) : '';
@@ -1453,12 +1454,14 @@
             fwd = e164($('vk-fwd').value);
             if (!fwd) { status.className = 'text-[13px] text-red-600'; status.textContent = 'Enter a 10-digit US phone number to forward to.'; return; }
             if (fwd === myNumber) { status.className = 'text-[13px] text-red-600'; status.textContent = "That's your Solana number. Use your own cell or office number."; return; }
+            if (bizLine && fwd === bizLine) { status.className = 'text-[13px] text-red-600'; status.textContent = 'That line is forwarded to Solana, so the call would go in a circle. Use a different phone.'; return; }
           }
           let bk = '';
           if ($('vk-bk').value.trim()) {
             bk = e164($('vk-bk').value);
             if (!bk) { status.className = 'text-[13px] text-red-600'; status.textContent = 'Backup number: enter a 10-digit US phone number.'; return; }
             if (bk === myNumber) { status.className = 'text-[13px] text-red-600'; status.textContent = "Backup number can't be your Solana number. Use your own cell or office number."; return; }
+            if (bizLine && bk === bizLine) { status.className = 'text-[13px] text-red-600'; status.textContent = 'Backup number: that line is forwarded to Solana, so calls would go in a circle. Use a different phone.'; return; }
           }
           const btn = $('vk-save');
           status.textContent = '';

@@ -6337,6 +6337,143 @@ _DP_DASH_JS = """
 
 # ======================= dashboard: Number tab =======================
 
+_DP_FORWARD_JS = r"""
+        /* ---------- Keep your business number: call forwarding steps (VN_FORWARD_CARD) ---------- */
+        const digits10 = (v) => { let x = String(v || '').replace(/\D/g, ''); if (x.length === 11 && x[0] === '1') x = x.slice(1); return /^[2-9]\d{9}$/.test(x) ? x : ''; };
+        const CARRIERS = {
+          verizon: ['Verizon, Visible, Xfinity Mobile or Spectrum Mobile', {
+            missed: { on: '*71N', off: '*73' }, all: { on: '*72N', off: '*73' } }],
+          tmobile: ['T-Mobile', {
+            missed: { on: '**61*1N#', off: '##61#', more: [['When you are on another call', '**67*1N#', '##67#'], ['When your phone is off or has no signal', '**62*1N#', '##62#']] },
+            all: { on: '**21*1N#', off: '##21#' } }],
+          mint: ['Mint Mobile', {
+            missed: { on: '**61*N#', off: '##61#', more: [['When you are on another call', '**67*N#', '##67#'], ['When your phone is off or has no signal', '**62*N#', '##62#']] },
+            all: { on: '**21*N#', off: '##21#' } }],
+          att: ['AT&T or Cricket cell phone', {
+            missed: { steps: ['<b>Android:</b> open the Phone app, then Settings, then Call forwarding (it can be under Calling accounts or Supplementary services). Set <b>When unanswered</b>, <b>When busy</b> and <b>When unreachable</b> to NUM.',
+              '<b>iPhone:</b> its settings can only forward every call. Pick <b>Every call</b> above, or call 611 and ask them to forward your unanswered calls to NUM.'] },
+            all: { on: '*21*N#', off: '#21#' } }],
+          attland: ['AT&T Phone (office or home line)', {
+            missed: { on: '*92', then: 1, off: '*93#', more: [['When your line is busy', '*90', '*91#', 1]] },
+            all: { on: '*72', then: 1, off: '*73#' } }],
+          land: ['Other office or home line', {
+            missed: { on: '*92', then: 2, off: '*93', check: 1 }, all: { on: '*72', then: 2, off: '*73', check: 1 } }],
+          voip: ['Internet phone (RingCentral, Google Voice, Vonage...)', {
+            missed: { steps: ['Sign in to your phone service on a computer.', 'Open <b>Call forwarding</b> or <b>Call handling</b>.', 'Send <b>unanswered</b> and <b>busy</b> calls to NUM instead of voicemail.', 'Turn off any "press 1 to accept the call" option. Solana can’t press buttons.'] },
+            all: { steps: ['Sign in to your phone service on a computer.', 'Open <b>Call forwarding</b> or <b>Call handling</b>.', 'Send <b>all calls</b> to NUM.', 'Turn off any "press 1 to accept the call" option. Solana can’t press buttons.'] } }],
+          other: ['Something else, or not sure', {
+            missed: { steps: ['Call your phone company, or message them in their app.', 'Say: <b>"Please forward my unanswered and busy calls to NUM."</b>', 'Ask how to turn it off, and if forwarded calls cost extra.'] },
+            all: { steps: ['Call your phone company, or message them in their app.', 'Say: <b>"Please forward all my calls to NUM."</b>', 'Ask how to turn it off, and if forwarded calls cost extra.'] } }]
+        };
+        let fwStop = null;
+        function forwardCard(host, uid, d) {
+          if (fwStop) { fwStop(); fwStop = null; }
+          const sol = digits10(d.phoneNumber), pretty = fmt(d.phoneNumber);
+          let mode = 'missed', carrier = '', saved = digits10(d.forwardingFrom);
+          const step = (n, t) => '<div class="flex items-center gap-2.5 mb-3"><span class="w-6 h-6 rounded-full bg-gray-900 text-white text-[12px] font-semibold flex items-center justify-center shrink-0">' + n + '</span><h3 class="text-[15px] font-semibold text-gray-900">' + t + '</h3></div>';
+          host.innerHTML =
+            '<h2 class="text-[18px] font-semibold text-gray-900 mb-1">Keep your business number</h2>' +
+            '<p class="text-[14px] text-gray-600 mb-7">Customers keep calling the number they know. Your phone company passes the calls to Solana. It takes about 2 minutes, and you can turn it off any time.</p>' +
+            '<div class="mb-7">' + step(1, 'Your business number') +
+              '<div class="flex items-center gap-3 flex-wrap">' +
+                '<input id="vn-forward" type="tel" autocomplete="tel" aria-label="Your business number" placeholder="(555) 123-4567" class="flex-1 min-w-[150px] rounded-xl border border-gray-200 px-4 py-3 text-[15px] focus:outline-none focus:border-gray-400 bg-white">' +
+                '<button id="vn-save-forward" class="btn-primary px-5 py-3 rounded-xl font-semibold text-[14px]">Save</button>' +
+              '</div><p id="vn-forward-msg" class="text-[13px] font-semibold mt-2" role="status"></p>' +
+              '<div id="vn-loop" class="hidden mt-3 rounded-xl border border-amber-200 bg-amber-50 text-amber-900 text-[13.5px] leading-[1.55] px-4 py-3"></div></div>' +
+            '<div class="mb-7">' + step(2, 'Which calls should Solana get?') +
+              '<div class="grid sm:grid-cols-2 gap-3" role="radiogroup" aria-label="Which calls should Solana get?">' +
+                [['missed', 'Only calls I miss', 'Your phone rings first. Solana answers if you don’t pick up. Uses fewer minutes.'], ['all', 'Every call', 'Solana answers everything. Your phone doesn’t ring.']].map(o =>
+                  '<button type="button" role="radio" data-fm="' + o[0] + '" class="text-left rounded-2xl border bg-white p-4 transition-colors"><span class="block text-[14.5px] font-semibold text-gray-900">' + o[1] + '</span><span class="block text-[13px] text-gray-500 mt-1 leading-[1.5]">' + o[2] + '</span></button>').join('') +
+              '</div></div>' +
+            '<div class="mb-7">' + step(3, 'Who is your phone company?') +
+              '<select id="vn-carrier" aria-label="Your phone company" class="w-full rounded-xl border border-gray-200 px-4 py-3 text-[15px] bg-white focus:outline-none focus:border-gray-400"><option value="">Choose one</option>' +
+                Object.keys(CARRIERS).map(k => '<option value="' + k + '">' + CARRIERS[k][0].replace('&', '&amp;') + '</option>').join('') + '</select></div>' +
+            '<div id="vn-how" class="hidden">' + '<div class="mb-7">' + step(4, 'Turn it on') + '<div id="vn-steps"></div></div>' +
+              step(5, 'Check that it works') + '<div id="vn-test"></div></div>';
+          const $f = (id) => document.getElementById(id);
+          const input = $f('vn-forward'), msg = $f('vn-forward-msg');
+          input.value = saved ? fmt(saved) : (d.forwardingFrom || '');
+
+          function loopNote() {
+            const hit = [];
+            if (saved && digits10(d.afterHoursForward) === saved && d.afterHours === 'forward') hit.push('after-hours number');
+            if (saved && digits10(d.backupNumber) === saved) hit.push('backup number');
+            $f('vn-loop').classList.toggle('hidden', !hit.length);
+            $f('vn-loop').innerHTML = hit.length ? 'Your ' + hit.join(' and ') + ' is this same phone, so calls would go around in a circle. Solana won’t use it. <a href="calendar.html" class="font-semibold underline">Pick a different phone in Business hours</a>.' : '';
+          }
+          function codeRow(label, code, then) {
+            const full = code.replace('N', sol);
+            const say = then ? ', then ' + pretty + (then === 1 ? ', then #' : '') : '';
+            return '<div class="rounded-2xl bg-white border border-gray-200 p-4 mb-3"><div class="text-[13px] text-gray-500 mb-1.5">' + label + '</div>' +
+              '<div class="flex items-center justify-between gap-3 flex-wrap"><div class="text-[18px] sm:text-[20px] font-semibold text-gray-900 break-all"><span class="font-mono">' + full + '</span>' + (say ? '<span class="text-[15px]">' + say + '</span>' : '') + '</div>' +
+              (then ? '' : '<button type="button" data-copy="' + full + '" class="px-3.5 py-2 rounded-lg border border-gray-200 text-[13px] font-semibold hover:bg-gray-50">Copy</button>') + '</div></div>';
+          }
+          function testIdle() {
+            if (fwStop) { fwStop(); fwStop = null; }
+            $f('vn-test').innerHTML = '<p class="text-[14px] text-gray-600 mb-3">Turn forwarding on first, then press the button.</p><button type="button" id="vn-try" class="btn-primary px-5 py-3 rounded-xl font-semibold text-[14px]">Test it now</button>';
+            $f('vn-try').onclick = testRun;
+          }
+          function testRun() {
+            const box = $f('vn-test'), mine = saved ? fmt(saved) : 'your business number';
+            box.innerHTML = '<div role="status" class="rounded-2xl bg-white border border-gray-200 p-5"><div class="flex items-center gap-2.5 text-[15px] font-semibold text-gray-900"><svg class="w-4 h-4 shrink-0" style="animation:vcSpin .8s linear infinite" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><path d="M21 12a9 9 0 1 1-9-9" stroke-linecap="round"/></svg>Waiting for your call</div>' +
+              '<p class="text-[14px] text-gray-600 mt-2 leading-[1.6]">Use a <b>different phone</b> to call <b>' + mine + '</b>' + (mode === 'missed' ? ' and <b>don’t pick up</b>. Let it ring.' : '.') + '</p><button type="button" id="vn-cancel" class="mt-3 text-[13px] font-semibold text-gray-500 hover:text-gray-900">Cancel</button></div>';
+            let known = null, done = false, un = () => {};
+            const finish = (html) => { if (done) return; done = true; clearTimeout(t); un(); fwStop = null; box.innerHTML = html + '<button type="button" id="vn-again" class="mt-3 text-[13px] font-semibold text-gray-600 hover:text-gray-900">Test again</button>'; $f('vn-again').onclick = testRun; };
+            const t = setTimeout(() => finish('<div role="status" class="rounded-2xl border border-amber-200 bg-amber-50 p-5 text-amber-900"><div class="text-[15px] font-semibold">No call reached Solana yet</div><ul class="text-[14px] leading-[1.6] mt-2 list-disc pl-5"><li>Call ' + pretty + ' directly. If Solana doesn’t answer there either, finish setting her up first.</li><li>Dial the code again and wait for the beep or message.</li><li>On a cell phone, turn Wi-Fi Calling off, dial the code, then turn it back on.</li><li>Still nothing? Ask your phone company to turn on call forwarding.</li></ul></div>'), 180000);
+            fwStop = () => { done = true; clearTimeout(t); un(); };
+            un = onSnapshot(collection(db, 'users', uid, 'calls'), (s) => {
+              if (s.metadata && s.metadata.fromCache && known === null) return;
+              const ids = s.docs.map(x => x.id);
+              if (known === null) { known = new Set(ids); return; }
+              if (ids.some(i => !known.has(i))) finish('<div role="status" class="rounded-2xl border border-green-200 bg-green-50 p-5 text-green-900"><div class="text-[15px] font-semibold">It works! Solana got your call.</div><p class="text-[14px] mt-1">Customers can keep calling ' + mine + '.</p></div>');
+            }, () => finish('<p class="text-[14px] text-red-600">Could not check your calls. Refresh and try again.</p>'));
+            $f('vn-cancel').onclick = testIdle;
+          }
+          function draw() {
+            host.querySelectorAll('[data-fm]').forEach(b => {
+              const on = b.dataset.fm === mode;
+              b.setAttribute('aria-checked', on); b.style.borderColor = on ? '#111827' : '#e5e7eb'; b.style.boxShadow = on ? '0 0 0 1px #111827' : 'none';
+            });
+            $f('vn-how').classList.toggle('hidden', !carrier);
+            if (!carrier) return;
+            const c = CARRIERS[carrier][1][mode], num = '<b class="text-gray-900 whitespace-nowrap">' + pretty + '</b>';
+            let h = '';
+            if (c.steps) {
+              h = '<ol class="rounded-2xl bg-white border border-gray-200 p-5 pl-9 list-decimal space-y-2 text-[14px] leading-[1.6] text-gray-600">' + c.steps.map(x => '<li>' + x.replace('NUM', num) + '</li>').join('') + '</ol>';
+            } else {
+              h = '<p class="text-[14px] text-gray-600 mb-3 leading-[1.6]">Pick up <b>your business phone</b>, dial this like a normal call' + (c.then ? '' : ' and press call') + '. Wait for a beep or message, then hang up.</p>' +
+                codeRow(c.more ? 'When you don’t answer' : 'Turn it on', c.on, c.then) +
+                (c.more || []).map(m => codeRow(m[0], m[1], m[3])).join('') +
+                '<p class="text-[13.5px] text-gray-500 leading-[1.6]">To turn it off, dial ' + (c.more ? 'these one at a time: ' : '') + [c.off].concat((c.more || []).map(m => m[2])).map(x => '<span class="font-mono font-semibold text-gray-900">' + x + '</span>').join(', ') + '.' +
+                (c.check ? ' Codes can differ on office lines. If this one doesn’t work, ask your phone company for theirs.' : '') + '</p>';
+            }
+            h += '<p class="text-[13.5px] text-gray-500 leading-[1.6] mt-2">Your phone company may charge or use plan minutes for forwarded calls.</p>';
+            $f('vn-steps').innerHTML = h;
+            $f('vn-steps').querySelectorAll('[data-copy]').forEach(b => { b.onclick = async () => {
+              let ok = true; try { await navigator.clipboard.writeText(b.dataset.copy); } catch (e) { ok = false; }
+              b.textContent = ok ? 'Copied' : 'Could not copy'; setTimeout(() => { b.textContent = 'Copy'; }, 1200);
+            }; });
+            testIdle();
+          }
+          host.querySelectorAll('[data-fm]').forEach(b => { b.onclick = () => { mode = b.dataset.fm; draw(); }; });
+          $f('vn-carrier').onchange = (e) => { carrier = e.target.value; draw(); };
+          $f('vn-save-forward').onclick = async () => {
+            const say = (t, bad) => { msg.className = 'text-[13px] font-semibold mt-2 ' + (bad ? 'text-red-600' : 'text-green-700'); msg.textContent = t; };
+            const raw = input.value.trim(), v = digits10(raw);
+            if (raw && !v) return say('Enter a 10-digit US phone number.', true);
+            if (v && v === sol) return say('That is your Solana number. Enter the number your customers call.', true);
+            try {
+              await updateDoc(doc(db, 'users', uid), { forwardingFrom: v ? '+1' + v : '' });
+              saved = v; if (v) input.value = fmt(v);
+              say(v ? 'Saved.' : 'Removed.'); setTimeout(() => { msg.textContent = ''; }, 2000);
+              loopNote(); if (carrier) testIdle();
+            } catch (err) { say('Could not save: ' + err.message, true); }
+          };
+          input.addEventListener('keydown', (e) => { if (e.key === 'Enter') $f('vn-save-forward').click(); });
+          loopNote(); draw();
+        }
+"""
+
 _DP_NUMBER_JS = """
   <script type="module">
     /* VN_NUMBER_MARKER */
@@ -6349,13 +6486,6 @@ _DP_NUMBER_JS = """
       return d.length === 10 ? '(' + d.slice(0, 3) + ') ' + d.slice(3, 6) + '-' + d.slice(6) : (n || '');
     };
     const card = 'bg-white rounded-3xl border border-gray-100 p-8 shadow-[0_2px_10px_rgba(0,0,0,0.04)]';
-    const FORWARD_HELP =
-      '<div class="rounded-2xl bg-white border border-gray-200 p-5">' +
-      '<div class="text-[13px] font-semibold text-gray-700 uppercase tracking-wide mb-2">How to forward</div>' +
-      '<p class="text-[14px] leading-[1.6] text-gray-600">Turn on call forwarding from your current line to your Solana number. ' +
-      'Most carriers: dial <span class="font-mono font-semibold text-gray-900">*72</span> then your Solana number, and ' +
-      '<span class="font-mono font-semibold text-gray-900">*73</span> to turn it off. Some carriers differ — check with yours.</p></div>';
-
     if (panel) {
       // Old element ids kept (hidden) so the page's older scripts don't crash.
       const legacy = ['number-has','number-none','plan-required','plan-active','number-value','forward-from',
@@ -6372,7 +6502,7 @@ _DP_NUMBER_JS = """
       try {
 """ + _DP_FB + """
         const { getAuth, onAuthStateChanged } = await import("https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js");
-        const { getFirestore, doc, onSnapshot, updateDoc } = await import("https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js");
+        const { getFirestore, doc, collection, onSnapshot, updateDoc } = await import("https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js");
         const auth = getAuth(app), db = getFirestore(app);
 
         async function api(path, opts = {}) {
@@ -6389,6 +6519,7 @@ _DP_NUMBER_JS = """
           return j;
         }
 
+""" + _DP_FORWARD_JS + """
         let lastKey = '';
 
         // ---------- Delete number: confirm popup (VN_DELETE_MARKER) ----------
@@ -6458,32 +6589,14 @@ _DP_NUMBER_JS = """
                 '<button id="vn-del" class="px-3.5 py-2 rounded-lg text-[13px] font-semibold text-red-600 hover:bg-red-50 transition-colors">Delete number</button>' +
               '</div>' +
             '</div>' +
-            '<div class="bg-[#f9fafb] rounded-3xl border border-gray-100 p-8">' +
-              '<h2 class="text-[18px] font-semibold text-gray-900 mb-2">Keep your existing business number</h2>' +
-              '<p class="text-[14px] text-gray-600 mb-5">Enter the number your customers already know, then forward it to your Solana number.</p>' +
-              '<div class="flex items-center gap-3 flex-wrap mb-5">' +
-                '<input id="vn-forward" type="tel" placeholder="(555) 123-4567" class="flex-1 min-w-[220px] rounded-xl border border-gray-200 px-4 py-3 text-[15px] focus:outline-none focus:border-gray-400 bg-white">' +
-                '<button id="vn-save-forward" class="btn-primary px-5 py-3 rounded-xl font-semibold text-[14px]">Save</button>' +
-              '</div>' + FORWARD_HELP +
-              '<p id="vn-forward-msg" class="text-[13px] font-semibold mt-3"></p>' +
-            '</div>';
+            '<div id="vn-fw" class="bg-[#f9fafb] rounded-3xl border border-gray-100 p-6 sm:p-8"></div>';
           document.getElementById('vn-number').textContent = fmt(d.phoneNumber);
           document.getElementById('vn-del').onclick = () => askDelete(d);
-          document.getElementById('vn-forward').value = d.forwardingFrom || '';
+          forwardCard(document.getElementById('vn-fw'), uid, d);
           document.getElementById('vn-copy').onclick = async (e) => {
             try { await navigator.clipboard.writeText(fmt(d.phoneNumber)); } catch (err) {}
             e.target.textContent = 'Copied';
             setTimeout(() => { e.target.textContent = 'Copy'; }, 1200);
-          };
-          document.getElementById('vn-save-forward').onclick = async () => {
-            const msg = document.getElementById('vn-forward-msg');
-            try {
-              await updateDoc(doc(db, 'users', uid), { forwardingFrom: document.getElementById('vn-forward').value.trim() });
-              msg.className = 'text-[13px] font-semibold mt-3 text-green-700'; msg.textContent = 'Saved.';
-            } catch (err) {
-              msg.className = 'text-[13px] font-semibold mt-3 text-red-600'; msg.textContent = 'Could not save: ' + err.message;
-            }
-            setTimeout(() => { msg.textContent = ''; }, 2000);
           };
         }
 
@@ -6510,9 +6623,8 @@ _DP_NUMBER_JS = """
                 '<div id="vn-results" class="mt-3 space-y-2 max-h-[340px] overflow-y-auto custom-scrollbar"></div>' +
               '</div>' +
               '<div class="bg-[#f9fafb] rounded-3xl border border-gray-100 p-8">' +
-                '<h2 class="text-[18px] font-semibold text-gray-900 mb-2">Use my existing number</h2>' +
-                '<p class="text-[14px] text-gray-600 mb-5">Pick a Solana number on the left first. Then forward your current business line to it, and callers keep dialing the number they already know.</p>' +
-                FORWARD_HELP +
+                '<h2 class="text-[18px] font-semibold text-gray-900 mb-2">Keep your business number</h2>' +
+                '<p class="text-[14px] text-gray-600 leading-[1.6]">You don\u2019t have to change your number. Get a Solana number first, then this page shows you how to forward your business line to it. You choose if Solana gets every call or only the ones you miss.</p>' +
               '</div>' +
             '</div>';
 
@@ -7399,7 +7511,7 @@ _DP_HOURS_JS = """
         const firstSnap = (ref) => new Promise((res) => { let un = null; un = onSnapshot(ref, (x) => { res(x.exists() ? x.data() : {}); setTimeout(() => un && un(), 0); }, () => res({})); });
 
         const auth = getAuth(app), db = getFirestore(app);
-        let uid = null, myNumber = '';
+        let uid = null, myNumber = '', bizLine = '';
 
         onAuthStateChanged(auth, async (user) => {
           if (!user) return;
@@ -7415,6 +7527,7 @@ _DP_HOURS_JS = """
           tz = d.timezone || Intl.DateTimeFormat().resolvedOptions().timeZone || 'America/Chicago';
           mode = ['message', 'book', 'forward', 'closed'].includes(d.afterHours) ? d.afterHours : 'message';
           myNumber = d.phoneNumber || '';
+          bizLine = e164(d.forwardingFrom || '');
           $('vk-len').value = String(d.appointmentLength || 30);
           if (![...$('vk-len').options].some(o => o.selected)) $('vk-len').value = '30';
           $('vk-fwd').value = d.afterHoursForward ? fmtPhone(d.afterHoursForward) : '';
@@ -7433,12 +7546,14 @@ _DP_HOURS_JS = """
             fwd = e164($('vk-fwd').value);
             if (!fwd) { status.className = 'text-[13px] text-red-600'; status.textContent = 'Enter a 10-digit US phone number to forward to.'; return; }
             if (fwd === myNumber) { status.className = 'text-[13px] text-red-600'; status.textContent = "That's your Solana number. Use your own cell or office number."; return; }
+            if (bizLine && fwd === bizLine) { status.className = 'text-[13px] text-red-600'; status.textContent = 'That line is forwarded to Solana, so the call would go in a circle. Use a different phone.'; return; }
           }
           let bk = '';
           if ($('vk-bk').value.trim()) {
             bk = e164($('vk-bk').value);
             if (!bk) { status.className = 'text-[13px] text-red-600'; status.textContent = 'Backup number: enter a 10-digit US phone number.'; return; }
             if (bk === myNumber) { status.className = 'text-[13px] text-red-600'; status.textContent = "Backup number can't be your Solana number. Use your own cell or office number."; return; }
+            if (bizLine && bk === bizLine) { status.className = 'text-[13px] text-red-600'; status.textContent = 'Backup number: that line is forwarded to Solana, so calls would go in a circle. Use a different phone.'; return; }
           }
           const btn = $('vk-save');
           status.textContent = '';
