@@ -3902,9 +3902,14 @@ PAGES = [
 # ---------- render_page picks the right extra JS ----------
 _prev_render_page2__u1 = render_page
 
+GA_TRACKING = '<script async src="https://www.googletagmanager.com/gtm.js?id=G-XXWMQ90D50"></script><script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}gtag("js",new Date());</script>'
+
 def render_page(path, builder):
     html = _prev_render_page2__u1(path, builder)
     name = Path(path).name
+    # GA tracking - injected on every page, deduplicated on its own
+    if "</body>" in html and GA_TRACKING[:60] not in html:
+        html = html.replace("</body>", GA_TRACKING + "\n</body>", 1)
     extra = ""
     if name == "login.html":     extra = LOGIN_JS
     elif name == "signup.html":  extra = SIGNUP_JS
@@ -11076,9 +11081,9 @@ _HOME_MAIN = r"""<main class="flex-1"><!-- VH_HOME_MARKER -->
     <div class="max-w-[1400px] mx-auto px-6 lg:px-12 py-20 lg:py-24">
       <h2 class="text-3xl sm:text-[42px] font-bold tracking-[-0.03em] leading-[1.1] text-[#111111] max-w-[640px]" style="text-wrap:balance">Ready for calls in three steps</h2>
       <ol class="mt-12 grid grid-cols-1 md:grid-cols-3 gap-10 md:gap-8">
-        <li class="border-t-2 border-[#E8742C] pt-6"><span class="text-[15px] font-bold text-[#C2500C]">1</span><h3 class="mt-3 text-[21px] font-bold tracking-tight text-[#111111]">Paste your website</h3><p class="mt-2 text-[16px] leading-[1.6] text-[#55565B]">Solana reads your pages and learns your services, hours and common questions. You check it before it's saved.</p></li>
-        <li class="border-t-2 border-[#E8742C] pt-6"><span class="text-[15px] font-bold text-[#C2500C]">2</span><h3 class="mt-3 text-[21px] font-bold tracking-tight text-[#111111]">Talk to her for free</h3><p class="mt-2 text-[16px] leading-[1.6] text-[#55565B]">Try a call in your browser and hear how she answers for your business. Change anything you don't like.</p></li>
-        <li class="border-t-2 border-[#E8742C] pt-6"><span class="text-[15px] font-bold text-[#C2500C]">3</span><h3 class="mt-3 text-[21px] font-bold tracking-tight text-[#111111]">Get your number</h3><p class="mt-2 text-[16px] leading-[1.6] text-[#55565B]">Pick a local number and use it on its own, or forward your current line to it when you're busy or closed.</p></li>
+        <li class="border-t-2 border-[#111111] pt-6"><span class="text-[15px] font-bold text-[#111111]">1</span><h3 class="mt-3 text-[21px] font-bold tracking-tight text-[#111111]">Paste your website</h3><p class="mt-2 text-[16px] leading-[1.6] text-[#55565B]">Solana reads your pages and learns your services, hours and common questions. You check it before it's saved.</p></li>
+        <li class="border-t-2 border-[#111111] pt-6"><span class="text-[15px] font-bold text-[#111111]">2</span><h3 class="mt-3 text-[21px] font-bold tracking-tight text-[#111111]">Talk to her for free</h3><p class="mt-2 text-[16px] leading-[1.6] text-[#55565B]">Try a call in your browser and hear how she answers for your business. Change anything you don't like.</p></li>
+        <li class="border-t-2 border-[#111111] pt-6"><span class="text-[15px] font-bold text-[#111111]">3</span><h3 class="mt-3 text-[21px] font-bold tracking-tight text-[#111111]">Get your number</h3><p class="mt-2 text-[16px] leading-[1.6] text-[#55565B]">Pick a local number and use it on its own, or forward your current line to it when you're busy or closed.</p></li>
       </ol>
     </div>
   </section>
