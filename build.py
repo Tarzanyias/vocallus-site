@@ -8508,7 +8508,7 @@ _DP_PRICING_BACK_JS = """
 
 _DP_SETUP_MASK = """
   <style>html.vo-mask body > *:not(#vo-veil) { visibility: hidden !important; } html.vo-mask, html.vo-mask body { background: #fff !important; }</style>
-  <script>/* VO_MASK_MARKER */ try { if (!localStorage.getItem('vc_setup_ok')) { document.documentElement.classList.add('vo-mask'); setTimeout(function () { if (!document.documentElement.classList.contains('vo-open')) document.documentElement.classList.remove('vo-mask'); }, 7000); } } catch (e) {}</script>
+  <script>/* VO_MASK_MARKER */ try { if (!localStorage.getItem('vc_setup_ok') && !localStorage.getItem('vc_setup_seen')) { document.documentElement.classList.add('vo-mask'); setTimeout(function () { if (!document.documentElement.classList.contains('vo-open')) document.documentElement.classList.remove('vo-mask'); }, 7000); } } catch (e) {}</script>
 """
 
 # Spinning logo while a page gets ready. Drawn with CSS on <html>, so it shows before anything else has loaded.
@@ -8908,6 +8908,7 @@ _DP_ONBOARD_JS = """
     function close(result) {
       building++;
       try { localStorage.removeItem('vc_site'); } catch (e) {}
+      try { localStorage.setItem('vc_setup_seen', '1'); } catch (e) {}
       veil.style.opacity = '0'; veil.style.pointerEvents = 'none';
       card.style.transform = 'translateY(12px) scale(.98)';
       setTimeout(done, 220);

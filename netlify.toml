@@ -16,3 +16,8 @@
   to = "https://vocallus-aa81e.firebaseapp.com/__/firebase/:splat"
   status = 200
   force = true
+
+[[redirects]]
+  from = "/Pages/*"
+  to = "/Pages/:splat.html"
+  status = 200
