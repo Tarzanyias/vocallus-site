@@ -3902,7 +3902,7 @@ PAGES = [
 # ---------- render_page picks the right extra JS ----------
 _prev_render_page2__u1 = render_page
 
-GA_TRACKING = '<script async src="https://www.googletagmanager.com/gtm.js?id=G-XXWMQ90D50"></script><script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}gtag("js",new Date());</script>'
+GA_TRACKING = '<script async src="https://www.googletagmanager.com/gtag/js?id=G-XXWMQ90D50"></script><script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}gtag("js",new Date());gtag("config","G-XXWMQ90D50");</script>'
 
 def render_page(path, builder):
     html = _prev_render_page2__u1(path, builder)
@@ -3975,7 +3975,7 @@ DASH_HOME = '''
       <div id="va-hero" class="va-hero">
         <img src="../Images/voices/solana.webp" alt="" class="va-orb" width="56" height="56">
         <div class="va-hero-t">
-          <div class="va-hero-l"><span id="va-dot"></span><span id="va-state">&nbsp;</span></div>
+          <div class="va-hero-l"><span id="va-state">&nbsp;</span></div>
           <div id="va-num" class="va-hero-n">&nbsp;</div>
         </div>
         <div class="va-hero-b">
@@ -11244,7 +11244,6 @@ _VC_APP_CSS = """
     .va-orb { border-radius:50%; flex-shrink:0; box-shadow:0 4px 14px rgba(150,60,20,.18); }
     .va-hero-t { flex:1; min-width:0; } .va-hero-l { display:flex; align-items:center; gap:8px; font-size:14px; font-weight:600; color:#5b3a2b; min-height:21px; }
     .va-hero-n { font-size:26px; font-weight:700; letter-spacing:-.02em; line-height:1.25; }
-    #va-dot { width:8px; height:8px; border-radius:50%; background:transparent; } .va-ok #va-dot { background:#138a43; } .va-off #va-dot { background:#8a5a44; }
     .va-hero-b { display:flex; gap:8px; flex-shrink:0; }
     .va-btn { font:600 14px/1 'Plus Jakarta Sans',sans-serif; padding:13px 17px; border-radius:11px; background:rgba(255,255,255,.8); color:#111; white-space:nowrap; transition:background-color .15s ease; } .va-btn:hover { background:#fff; }
     .va-btn[hidden] { display:none; } .va-dark { background:#111; color:#fff; } .va-dark:hover { background:#2a2a2a; }
@@ -11551,14 +11550,14 @@ _LEGAL = [
         ("ul", ["To answer calls, book appointments, take messages and show the business its call history.", "To bill for plans, send alerts you turn on, and give support.", "To keep the service working and stop abuse."]),
         ("p", "We do not sell personal information, and we do not use it for advertising."),
         ("h2", "Companies that help us run Vocallus"),
-        ("ul", ["Google: sign-in, database, alerts and AI.", "OpenAI: AI for calls, only if a customer picks it.", "Twilio: phone numbers and calls.", "Stripe: payments.", "Netlify and Northflank: hosting."]),
+        ("ul", ["Google: sign-in, database, alerts, AI, and Google Analytics to count visits.", "OpenAI: AI for calls, only if a customer picks it.", "Twilio: phone numbers and calls.", "Stripe: payments.", "Netlify and Northflank: hosting."]),
         ("p", "They get only what they need to do their job, and they have their own privacy policies. We may also share information if the law requires it."),
         ("h2", "How long we keep it"),
         ("p", "We keep account and call information while your account is open. You can delete your account from the dashboard at any time. That erases your calls, calendar and settings from our database. Stripe and Twilio keep some records longer because of tax and phone laws."),
         ("h2", "Your choices"),
         ("p", "You can ask to see, fix or delete your information by emailing hello@vocallus.com. Depending on where you live, the law may give you more rights, and we will respect them."),
         ("h2", "Storage in your browser"),
-        ("p", "We use your browser's storage to keep you signed in and remember simple settings. We do not use advertising cookies."),
+        ("p", "We use your browser's storage to keep you signed in and remember simple settings. Google Analytics uses cookies to count visits. We do not use advertising cookies."),
         ("h2", "Security"),
         ("p", "Information is encrypted while it travels between you and us. Each customer can only see their own calls. No system is perfectly safe, so please use a strong password and tell us right away if something looks wrong."),
         ("h2", "Health information and children"),
